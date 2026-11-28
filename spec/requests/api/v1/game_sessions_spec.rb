@@ -34,13 +34,32 @@ RSpec.describe "Api::V1::GameSessions (strength game)", type: :request do
 
     post_move(p1, "guess_card", { index: 2 })
     expect(JSON.parse(response.body)).to include("resolution_triggered" => false)
-    post_move(p2, "guess_card", { index: 0 })
+    post_move(p2, "guess_card", { index: 0 }) # round 1 resolves; the game goes on
+    expect(JSON.parse(response.body)).to include("resolution_triggered" => true)
+    expect(JSON.parse(response.body)).not_to include("result")
+
+    mid = state_for(p1)
+    expect(mid["state"]).to include("round" => 2, "my_pick" => nil, "picked_indexes" => [2])
+    expect(mid["state"]["rounds"].first).to include("winner_wallet" => p1.wallet_address, "claimed_token_id" => theirs[2])
+    expect(mid["state"]["rounds"].first["my_picked_card"]).to eq("token_id" => theirs[2], "burn_power" => 5)
+    expect(mid.to_json).not_to include(theirs[0], theirs[1]) # still face down
+
+    post_move(p1, "guess_card", { index: 2 }) # same index again
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(JSON.parse(response.body)["error"]).to match(/earlier round/)
+
+    post_move(p1, "guess_card", { index: 1 })
+    post_move(p2, "guess_card", { index: 1 })
+    post_move(p1, "guess_card", { index: 0 })
+    post_move(p2, "guess_card", { index: 2 })
 
     result = JSON.parse(response.body)["result"]
     expect(response).to have_http_status(:created)
     expect(result).to include("draw" => false, "winner_wallet" => p1.wallet_address, "loser_wallet" => p2.wallet_address,
-                              "reason" => "higher_burn_power", "blockchain_status" => "skipped")
-    expect(result["reveal"]["player1"]["picked_card"]).to eq("token_id" => theirs[2], "burn_power" => 5)
+                              "reason" => "most_rounds_won", "blockchain_status" => "skipped",
+                              "rounds_won" => { p1.wallet_address => 2, p2.wallet_address => 1 })
+    expect(result["claimed"].first).to eq("round" => 1, "token_id" => theirs[2],
+                                          "from_wallet" => p2.wallet_address, "to_wallet" => p1.wallet_address)
     expect(state_for(p2)["result"]["winner_wallet"]).to eq(p1.wallet_address)
   end
 

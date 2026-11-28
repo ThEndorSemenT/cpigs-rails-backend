@@ -13,7 +13,7 @@ module Matchmaking
       end
 
       GameSession.overdue_moves.find_each do |session|
-        session.expire!(reason: "move_timeout", from: %w[active playing])
+        Games::MoveTimeout.new(session).call
       rescue StandardError => e
         Rails.logger.error("[ExpireStaleJob] session #{session.id}: #{e.class}: #{e.message}")
       end

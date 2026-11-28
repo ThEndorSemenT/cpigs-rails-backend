@@ -15,8 +15,8 @@
 #   * Missing token_id_lost / token_id_to_add_power (OPEN product item) → `awaiting_stakes`.
 #
 # `failed` results are not retried automatically. To retry by hand after fixing the cause:
-#   GameResult.find(id).update!(blockchain_status: "pending", blockchain_tx_hash: nil, blockchain_raw_tx: nil)
-#   Blockchain::NotifyResultJob.perform_later(id)
+#   (GameResult or GameRound).find(id).update!(blockchain_status: "pending", blockchain_tx_hash: nil, blockchain_raw_tx: nil)
+#   Blockchain::NotifyResultJob.perform_later(id)   # GameRound: perform_later(id, 0, "GameRound")
 module Blockchain
   class NotifyResultJob < ApplicationJob
     queue_as :blockchain
@@ -25,8 +25,11 @@ module Blockchain
     POLL_INTERVAL      = 15.seconds
     MAX_RECEIPT_POLLS  = 40 # ≈ 10 minutes
 
+    # Records that can be settled; the third job argument names the class (default GameResult).
+    SETTLEABLE = { "GameResult" => GameResult, "GameRound" => GameRound }.freeze
+
     retry_on Blockchain::Cpigs::Error, wait: :polynomially_longer, attempts: 5 do |job, error|
-      result = GameResult.find_by(id: job.arguments.first)
+      result = SETTLEABLE.fetch(job.arguments[2] || "GameResult").find_by(id: job.arguments.first)
       job.class.fail_result(result, error) if result && !%w[notified skipped].include?(result.blockchain_status)
     end
 
@@ -36,8 +39,8 @@ module Blockchain
       Games::Events.blockchain_status(result)
     end
 
-    def perform(game_result_id, polls = 0)
-      result = GameResult.includes(:winner, :loser, :game_session).find_by(id: game_result_id)
+    def perform(game_result_id, polls = 0, kind = "GameResult")
+      result = SETTLEABLE.fetch(kind).includes(:winner, :loser, :game_session).find_by(id: game_result_id)
       return unless result
       return unless %w[pending submitted].include?(result.blockchain_status)
       return if skip_unless_eligible!(result)
@@ -104,7 +107,9 @@ module Blockchain
           self.class.fail_result(result, Blockchain::Cpigs::Error.new("No receipt for #{result.blockchain_tx_hash} after #{polls} polls"))
         else
           broadcast(chain, result) if polls.positive? && (polls == 1 || (polls % 4).zero?) # nudge a possibly dropped tx
-          self.class.set(wait: POLL_INTERVAL).perform_later(result.id, polls + 1)
+          args = [result.id, polls + 1]
+          args << result.class.name unless result.instance_of?(GameResult)
+          self.class.set(wait: POLL_INTERVAL).perform_later(*args)
         end
       elsif receipt[:success]
         result.mark_notified!(block: receipt[:block])

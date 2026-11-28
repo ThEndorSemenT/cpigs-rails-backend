@@ -120,4 +120,31 @@ RSpec.describe Blockchain::NotifyResultJob do
   it "does not allow a draw with a winner" do
     expect(GameResult.new(game_session: session, draw: true, winner: p1)).not_to be_valid
   end
+
+  context "a claimed card of a Strength round (GameRound)" do
+    let!(:round) do
+      GameRound.create!(game_session: session, round: 1, winner: p1, loser: p2, claimed_token_id: "21", token_id_lost: "21",
+                        token_id_to_add_power: "11", blockchain_status: "pending")
+    end
+
+    it "settles through the job by class name, broadcasting the round with the status" do
+      fake_chain.receipt_result = nil
+      expect { described_class.perform_now(round.id, 0, "GameRound") }
+        .to have_broadcasted_to("game_session_#{session.id}").with(hash_including(type: "blockchain_status", round: 1, status: "submitted"))
+      expect(fake_chain.built.first).to include(loser: p2.wallet_address, winner: p1.wallet_address, lost: "21")
+      expect(described_class).to have_been_enqueued.with(round.id, 1, "GameRound")
+    end
+
+    it "marks notified on a successful receipt" do
+      described_class.perform_now(round.id, 0, "GameRound")
+      expect(round.reload.blockchain_status).to eq("notified")
+    end
+
+    it "never sends a forfeited round or a round without a claimed card" do
+      round.update!(forfeited: true)
+      described_class.perform_now(round.id, 0, "GameRound")
+      expect(round.reload.blockchain_status).to eq("skipped")
+      expect(fake_chain.built).to be_empty
+    end
+  end
 end

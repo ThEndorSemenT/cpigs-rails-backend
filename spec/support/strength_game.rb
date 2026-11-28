@@ -25,6 +25,12 @@ module StrengthGameHelpers
   def lock_cards(session, player, ids) = submit_move(session, player, "select_cards", cards_payload(ids))
 
   def pick(session, player, index) = submit_move(session, player, "guess_card", { "index" => index })
+
+  # Both players pick for the current round (p1 first); returns p2's SubmitMove::Result.
+  def play_round(session, p1, p2, i1, i2)
+    pick(session, p1, i1)
+    pick(session, p2, i2)
+  end
 end
 
 RSpec.configure { |c| c.include StrengthGameHelpers }

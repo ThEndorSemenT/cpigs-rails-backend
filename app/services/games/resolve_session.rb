@@ -3,11 +3,24 @@ module Games
   # Decides on-chain eligibility: draws and simulation (and any result without both a winner and a loser) never touch the chain;
   # a decisive human game goes on-chain once the stakes are known (Games::StakeSelection).
   class ResolveSession
+    # Resolves now (simulated sessions: the response carries the result) or in a job (real sessions).
+    # → the GameResult for simulated sessions, nil otherwise.
+    def self.dispatch(session)
+      if session.simulation?
+        new(session).call
+      else
+        Games::ResolveSessionJob.perform_later(session.id)
+        nil
+      end
+    end
+
     def initialize(session)
       @session = session
     end
 
     def call
+      # Multi-round games: record the rounds still open (e.g. the last one) before the game result.
+      Games::ResolveRounds.new(@session).call if @session.status == "resolving" && @session.engine.respond_to?(:resolvable_rounds)
       game_result = nil
       created = false
 
@@ -41,7 +54,10 @@ module Games
         outcome_reason: result[:reason], reveal: result[:reveal] || {}, blockchain_status: "pending"
       )
 
-      if game_result.chain_eligible?
+      if @session.engine.respond_to?(:settles_per_round?) && @session.engine.settles_per_round?
+        # Settled per claimed card (GameRound), see Games::ResolveRounds.
+        game_result.blockchain_status = "skipped"
+      elsif game_result.chain_eligible?
         selection = Games::StakeSelection.call(session: @session, winner: winner, loser: loser)
         if selection && Games::StakeSelection.valid?(session: @session, winner: winner, loser: loser, selection: selection)
           game_result.token_id_lost         = selection.token_id_lost.to_s

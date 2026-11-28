@@ -28,6 +28,9 @@ module Games
       end
     end
 
+    # Games played in several rounds allow the same move type more than once.
+    def repeatable_move?(_move_type) = false
+
     # Per-viewer game state that is safe to send to clients (never hidden information).
     def public_state(_viewer) = {}
 
