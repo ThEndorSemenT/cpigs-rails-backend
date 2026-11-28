@@ -187,6 +187,9 @@ GEM
       guard (~> 2.1)
       guard-compat (~> 1.1)
       rspec (>= 2.99.0, < 4.0)
+    honeybadger (6.10.2)
+      logger
+      ostruct
     i18n (1.14.8)
       concurrent-ruby (~> 1.0)
     io-console (0.8.2)
@@ -451,6 +454,7 @@ DEPENDENCIES
   faraday (~> 2.0)
   faraday-retry (~> 2.0)
   guard-rspec
+  honeybadger (~> 6.10)
   pg (~> 1.1)
   propshaft
   pry-byebug

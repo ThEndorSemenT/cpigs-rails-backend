@@ -59,3 +59,5 @@ group :development do
   gem "capistrano-rbenv", require: false
   gem "web-console"
 end
+
+gem "honeybadger", "~> 6.10"
