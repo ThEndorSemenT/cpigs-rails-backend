@@ -1,9 +1,11 @@
-# Subscribe: { channel: "GameSessionChannel", session_id: 42 }
-# Broadcasts:
-#   "player_joined"    – second player connected
-#   "move_received"    – move submitted (no payload to keep opponent cards hidden)
-#   "game_resolved"    – winner/loser/draw announced
-#   "opponent_timeout" – opponent abandoned
+# Subscribe: { channel: "GameSessionChannel", session_id: "<id>" }
+# On subscribe the channel transmits `session_state` (includes `state`, and `result` once resolved),
+# so a reconnecting client never misses a phase. Broadcast events (full shapes: docs/GAME_API.md):
+#   cards_locked      – both players locked their cards; pick phase starts (no card data: cards are face down)
+#   move_received     – a player submitted a move (type only, never the payload)
+#   game_resolved     – outcome + the two picked cards turned face up (+ stakes, blockchain_status)
+#   blockchain_status – on-chain settlement progress (submitted / notified / failed / skipped)
+#   expired           – matchmaking/move deadline expired (see docs/MATCHMAKING.md)
 class GameSessionChannel < ApplicationCable::Channel
   def subscribed
     session = GameSession.find_by_param(params[:session_id])
@@ -25,6 +27,8 @@ class GameSessionChannel < ApplicationCable::Channel
   def session_state(session)
     { id: session.to_param, game_type: session.game_type, status: session.status,
       is_vs_cpu: session.is_vs_cpu, player1: session.player1.wallet_address,
-      player2: session.player2&.wallet_address }
+      player2: session.player2&.wallet_address,
+      state: session.engine.public_state(current_player),
+      result: session.game_result&.result_payload }
   end
 end

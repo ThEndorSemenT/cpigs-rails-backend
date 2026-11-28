@@ -28,6 +28,20 @@ On (re)subscribe the channel replays the current state: `matched` if the session
 past `waiting`, `expired` if `expired`/`cancelled`. P2 gets `matched` in the HTTP response.
 A move-deadline expiry is also broadcast on `game_session_<id>`.
 
+## Game consent (real sessions)
+
+`POST /matchmaking` (non-simulated) first calls `hasValidGameConsent(wallet)` on the CPigs
+contract: a loser without consent makes the whole `gameResult` revert (see
+`docs/game-result-contract.md`). Consent is also re-checked when the cards are locked
+(`select_cards`), since it lasts only 24h.
+
+| response | when |
+|---|---|
+| `403 {error, code: "game_consent_required"}` | no valid consent → FE must make the player send `grantGameConsent()` and retry |
+| `503 {error}` | the chain could not be queried (retry); never reported as "no consent" |
+
+Simulation never touches the chain, so it is never checked there.
+
 ## Matching rules
 
 Candidates: `status = waiting`, same `game_type` and `simulation`, other player,
@@ -43,6 +57,10 @@ are never matched. Simulation and real pools never mix.
 Both call `Matchmaking::HandleTimeout`: CPU fallback by default; with
 `MATCHMAKING_CPU_FALLBACK=false` the session is expired and `expired` is broadcast.
 Row-locked + status recheck, so duplicates are no-ops.
+
+## After matching: the game
+
+Move submission, phases, payloads and result events: **docs/GAME_API.md**.
 
 ## Move deadline
 

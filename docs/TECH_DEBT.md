@@ -14,20 +14,17 @@ Resolved. The full SIWE flow is now implemented:
 
 ---
 
-### API secrets in environment variables
-**Files:** `app/jobs/blockchain/notify_result_job.rb`, `config/settings.yml`
+### Game wallet key must be in Rails credentials
+**Files:** `app/services/blockchain/cpigs.rb`
 
-`GAME_RESULT_API_KEY` and `GAME_RESULT_API_URL` are read from env vars as a stop-gap. They should be stored in Rails encrypted credentials (`config/credentials.yml.enc`) so they are never in plaintext on disk or in process env.
+`Blockchain::Cpigs` reads the `gameAddress` wallet key from `credentials.game.wallet_private_key`, with `GAME_WALLET_PRIVATE_KEY` as a fallback. Production should use credentials only (then drop the fallback).
 
-**Required work:**
 ```bash
 rails credentials:edit          # requires a TTY — do this manually
 # add:
 # game:
-#   result_api_url: https://...
-#   result_api_key: secret
+#   wallet_private_key: 0x...
 ```
-Then update `NotifyResultJob` to read `Rails.application.credentials.dig(:game, :result_api_key)`.
 
 ---
 

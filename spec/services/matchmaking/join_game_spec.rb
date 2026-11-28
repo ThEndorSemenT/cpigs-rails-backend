@@ -63,7 +63,7 @@ RSpec.describe "Matchmaking flow", type: :model do
 
     context "when a waiting session exists but for a different game_type" do
       let!(:waiting_session) do
-        create(:game_session, game_type: "strength", status: "waiting")
+        create(:game_session, game_type: "stub_game", status: "waiting")
       end
 
       it "creates a new session instead of joining the wrong type" do
