@@ -134,6 +134,8 @@ after its round resolves. Retries transient RPC errors 5×; a revert (consent mi
 wallet) marks that round `failed` without retrying. The receipt is polled every 15s (max ≈10 min). To re-run a `failed`
 round see the comment at the top of the job (`perform_later(id, 0, "GameRound")`).
 
+Simulated sessions never touch the chain: each claimed card is instead moved in `simulated_nfts` (`docs/SIMULATION.md`).
+
 ## Configuration (real mode)
 
 | | |

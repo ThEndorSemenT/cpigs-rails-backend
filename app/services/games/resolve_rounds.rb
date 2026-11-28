@@ -44,7 +44,17 @@ module Games
       )
       assign_settlement(round) if round.chain_eligible?
       round.save!
+      transfer_simulated_card(round)
       round
+    end
+
+    # Simulation never touches the chain, so the claim is applied to `simulated_nfts` instead. Same
+    # transaction as the round: the round and the ownership change are recorded together.
+    def transfer_simulated_card(round)
+      return unless @session.simulation? && round.claimed_token_id.present? && round.winner && round.loser
+
+      Simulation::TransferCard.call(from: round.loser.wallet_address, to: round.winner.wallet_address,
+                                    token_id: round.claimed_token_id)
     end
 
     # The claimed card is `token_id_lost`; which card gets the +2 power is OPEN (Games::StakeSelection).

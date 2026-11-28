@@ -61,5 +61,12 @@ Goal: "Player vs Computer" without the broken `cpu_card_N` path (see `docs/TECH_
 4. No transactions or COINK in simulation.
 Open question: should the bot's `guess_card` be smart (highest `burn_power`, as `cpu_moves` does today) or random?
 
+## Cards change hands in simulated Strength games
+Each round's claimed card is moved in `simulated_nfts` to the winner as the round resolves (`Simulation::TransferCard`), so a
+2-1 game ends +2/-1 for the winner. Simulated wallets can hold the same token (each draws from one catalog) while the unique
+index allows one row per (wallet, token): if the winner already holds the claimed token the loser's row is just removed
+(`:merged`), so counts can differ by one. Cards persist between games: top a wallet up with `simulation:assign` or start over
+with `simulation:reset` + `simulation:assign`.
+
 ## Not done yet
 Card status transitions (`locked`/`lost`) after a game; real catalog data; rate limiting beyond `/auth/simulate`.

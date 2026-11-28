@@ -77,6 +77,28 @@ RSpec.describe Games::StrengthEngine do
       expect(other.winner).to be_nil
     end
 
+    it "moves each claimed card in simulated_nfts as the rounds resolve (the game's net: +2 / -1)" do
+      play_round(session, p1, p2, 2, 0)
+      expect(SimulatedNft.for_wallet(p1.wallet_address).pluck(:token_id)).to include(theirs[2])
+      expect(SimulatedNft.for_wallet(p2.wallet_address).pluck(:token_id)).not_to include(theirs[2])
+
+      play_round(session, p1, p2, 1, 1)
+      play_round(session, p1, p2, 0, 2)
+      expect(SimulatedNft.for_wallet(p1.wallet_address).count).to eq(3 + 2 - 1)
+      expect(SimulatedNft.for_wallet(p2.wallet_address).count).to eq(3 - 2 + 1)
+      expect(SimulatedNft.for_wallet(p2.wallet_address).pluck(:token_id)).to include(mine[2])
+    end
+
+    it "moves nothing on a draw round" do
+      other = strength_session(player1: p1, player2: p2, simulation: true)
+      SimulatedNft.where(token_id: theirs[2]).update_all(burn_power: 10) # ties with p1's idx2
+      lock_cards(other, p1, mine)
+      lock_cards(other, p2, theirs)
+      play_round(other, p1, p2, 2, 2)
+      expect(SimulatedNft.count).to eq(6)
+      expect(SimulatedNft.for_wallet(p1.wallet_address).count).to eq(3)
+    end
+
     it "rejects an index picked in an earlier round" do
       play_round(session, p1, p2, 2, 0)
       expect(pick(session, p1, 2).error).to match(/already picked in an earlier round/)
