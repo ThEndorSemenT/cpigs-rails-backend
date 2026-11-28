@@ -1,7 +1,7 @@
 ---
 # For more options, see https://docs.honeybadger.io/lib/ruby/gem-reference/configuration
 
-api_key: 'hbp_3KdsU8gF4CRB5Gue1ZRFoA8roM42XF0l0vIn'
+api_key: 'hbp_9iTBJcw9bnLgdyg12g6y0Nu88IeSCQ05T3Go'
 
 # The environment your app is running in.
 env: "<%= Rails.env %>"
