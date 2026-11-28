@@ -12,4 +12,4 @@ class Games::StubEngine < Games::BaseEngine
   def resolve! = { winner: player1, loser: player2, draw: false }
   def cpu_moves = []
 end
-Games::Registry.register("strength", Games::StubEngine)
+Games::Registry.register("stub_game", Games::StubEngine)
