@@ -66,3 +66,24 @@ gameResult(address loser, address winner, uint256 tokenIdCardA, uint256 tokenIdC
 - Confirm the current `gameAddress` from the `GameAddressUpdated` events on Polygonscan.
 - Confirm the backend wallet matches that address.
 - Decide whether `gameResult` should check winner ownership.
+
+## Backend implementation (cpigs-news-bot)
+
+Implemented in `Blockchain::Cpigs` + `Blockchain::NotifyResultJob` (details and payloads: `docs/GAME_API.md`).
+
+- The job signs and sends `gameResult(loser, winner, tokenIdCardA, tokenIdCardB, tokenIdLost, tokenIdToAddPower)`
+  from the wallet in `credentials.game.wallet_private_key`. The signed tx is persisted before it is
+  broadcast, so retries never send a second one. The call is dry-run (`eth_estimateGas`) first, so a revert
+  (no consent, loser no longer owns the card, not `gameAddress`) fails the result without spending gas.
+- `tokenIdCardA`/`tokenIdCardB` are only emitted, never checked: the backend sends A = `tokenIdToAddPower`
+  (winner's card) and B = `tokenIdLost` (loser's card). Change in `NotifyResultJob#submit!` if the team wants otherwise.
+- Never sent: draws, simulation, nil winner/loser (`blockchain_status: skipped`).
+- **Verifying the wallet:** set `GAME_ADDRESS` to the current `gameAddress` and run `rake cpigs:chain_check`
+  (prints the signer, `GAME_ADDRESS` and the last `GameAddressUpdated` event). The job refuses to send
+  unless signer == `GAME_ADDRESS`. This is still a manual step: the two open items above remain **open until an
+  operator runs the check against production**.
+- Winner-ownership gap in the contract: the backend compensates by taking both cards only from the cards
+  verified at lock time (`Cards::Verifier`: `ownerOf` per card); `Games::StakeSelection.valid?` enforces
+  loser-owns-lost / winner-owns-power.
+- OPEN (product): how `tokenIdLost` / `tokenIdToAddPower` are chosen. Until defined, decisive human games end
+  as `blockchain_status: awaiting_stakes` and nothing is sent.

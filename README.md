@@ -60,8 +60,10 @@ Approved articles are posted to the configured Telegram channel and accessible a
 | `NEWS_API_KEY` | yes | [newsapi.org](https://newsapi.org) API key |
 | `TELEGRAM_BOT_TOKEN` | yes | Telegram Bot API token |
 | `OPENAI_API_KEY` | no | GPT-4o-mini for relevance scoring; falls back to keyword filter if absent |
-| `GAME_RESULT_API_URL` | yes | Polygon-side endpoint for posting game results |
-| `GAME_RESULT_API_KEY` | yes | Auth key for the game result API |
+| `ALCHEMY_POLYGON_RPC_URL` | real mode | Polygon RPC: card ownership/consent reads and `gameResult` submission |
+| `GAME_ADDRESS` | real mode | The contract's current `gameAddress`; the signer must match it (`rake cpigs:chain_check`) |
+| `CPIGS_CONTRACT_ADDRESS` | no | Defaults to the Polygon mainnet CPigs contract |
+| `credentials: game.wallet_private_key` | real mode | Key of the `gameAddress` wallet (`GAME_WALLET_PRIVATE_KEY` env as fallback) |
 | `ALLOWED_ORIGINS` | no | CORS origins (default: `http://localhost:3000`) |
 
 ---
