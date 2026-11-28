@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_23_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -67,15 +67,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_190000) do
 
   create_table "game_results", force: :cascade do |t|
     t.datetime "blockchain_notified_at"
+    t.text "blockchain_raw_tx"
     t.string "blockchain_status", default: "pending", null: false
     t.jsonb "blockchain_tx_data", default: {}
+    t.string "blockchain_tx_hash"
     t.datetime "created_at", null: false
     t.boolean "draw", default: false, null: false
     t.bigint "game_session_id", null: false
     t.bigint "loser_id"
+    t.string "outcome_reason"
+    t.jsonb "reveal", default: {}, null: false
+    t.string "token_id_lost"
+    t.string "token_id_to_add_power"
     t.datetime "updated_at", null: false
     t.bigint "winner_id"
     t.index ["blockchain_status"], name: "index_game_results_on_blockchain_status"
+    t.index ["blockchain_tx_hash"], name: "index_game_results_on_blockchain_tx_hash"
     t.index ["game_session_id"], name: "index_game_results_on_game_session_id", unique: true
   end
 
