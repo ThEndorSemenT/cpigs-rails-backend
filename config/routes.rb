@@ -1,8 +1,7 @@
 Rails.application.routes.draw do
-  # Sidekiq web UI (mount only in development for safety)
   require "sidekiq/web"
   require "sidekiq/cron/web"
-  mount Sidekiq::Web => "/sidekiq" if Rails.env.development?
+  mount Sidekiq::Web, at: "/sk"
 
   # Action Cable WebSocket endpoint
   mount ActionCable.server => "/cable"
