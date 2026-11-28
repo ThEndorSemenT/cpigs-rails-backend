@@ -3,12 +3,12 @@ namespace :cpigs do
   task chain_check: :environment do
     chain = Blockchain::Cpigs.default
     puts "signer (wallet from credentials): #{chain.game_address}"
-    puts "GAME_ADDRESS env (expected):      #{ENV['GAME_ADDRESS'].presence || '(not set)'}"
+    puts "GAME_ADDRESS env (expected):      #{ENV.fetch('GAME_ADDRESS', '(not set)')}"
 
     # GameAddressUpdated(address old, address new): the last event holds the current gameAddress.
     topic  = Eth::Util.prefix_hex(Eth::Util.bin_to_hex(Eth::Util.keccak256("GameAddressUpdated(address,address)")))
     client = Eth::Client.create(ENV.fetch("ALCHEMY_POLYGON_RPC_URL"))
-    logs   = client.eth_get_logs({ address: ENV["CPIGS_CONTRACT_ADDRESS"].presence || Blockchain::Cpigs::ADDRESS,
+    logs   = client.eth_get_logs({ address: ENV.fetch("CPIGS_CONTRACT_ADDRESS", Blockchain::Cpigs::ADDRESS),
                                    topics: [topic], from_block: "earliest", to_block: "latest" })["result"]
     last   = logs.last
     if last
