@@ -22,6 +22,29 @@ RSpec.describe "Api::V1::Matchmaking", type: :request do
       end
     end
 
+    context "game consent (real mode)" do
+      it "rejects a player without valid on-chain consent: no session is created" do
+        fake_chain.set_consent(wallet, false)
+
+        expect { post_matchmaking }.not_to change(GameSession, :count)
+        expect(response).to have_http_status(:forbidden)
+        expect(JSON.parse(response.body)).to include("code" => "game_consent_required")
+      end
+
+      it "answers 503 (not 'no consent') when the chain cannot be reached" do
+        fake_chain.rpc_down = true
+        post_matchmaking
+        expect(response).to have_http_status(:service_unavailable)
+      end
+
+      it "does not check the chain in simulation mode" do
+        fake_chain.rpc_down = true
+        fake_chain.set_consent(wallet, false)
+        post api_v1_matchmaking_path, params: params, headers: headers.merge(sim_headers)
+        expect(response).to have_http_status(:created)
+      end
+    end
+
     context "with a valid token" do
       it "creates a waiting session and returns 201" do
         post_matchmaking
