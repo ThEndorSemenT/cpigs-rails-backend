@@ -20,33 +20,20 @@ module Api
         ).call
 
         if result.error
-          render_error result.error
+          # retryable = our side failed (e.g. RPC down while verifying cards), not the player's move
+          render_error result.error, status: result.retryable ? :service_unavailable : :unprocessable_entity
         else
-          ActionCable.server.broadcast("game_session_#{@session.id}", {
-            type:                 "move_received",
-            player_wallet:        current_player.wallet_address,
-            move_type:            params[:move_type],
-            resolution_triggered: result.resolution_triggered
-          })
           body = {
             move_id:              result.move.id,
             sequence:             result.move.sequence,
             resolution_triggered: result.resolution_triggered
           }
-          body[:result] = result_json(result.game_result) if result.game_result
+          body[:result] = result.game_result.result_payload if result.game_result
           render json: body, status: :created
         end
       end
 
       private
-
-      def result_json(game_result)
-        {
-          draw:          game_result.draw,
-          winner_wallet: game_result.winner&.wallet_address,
-          loser_wallet:  game_result.loser&.wallet_address
-        }
-      end
 
       def load_session
         @session = GameSession.find_by_param(params[:id] || params[:game_session_id])
@@ -68,7 +55,9 @@ module Api
           is_vs_cpu:  @session.is_vs_cpu,
           player1:    @session.player1.wallet_address,
           player2:    @session.player2&.wallet_address,
-          created_at: @session.created_at
+          created_at: @session.created_at,
+          state:      @session.engine.public_state(current_player),
+          result:     @session.game_result&.result_payload
         }.merge(@session.timing_json)
       end
     end
