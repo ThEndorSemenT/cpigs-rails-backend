@@ -40,7 +40,7 @@ RSpec.describe "Api::V1::GameSessions (strength game)", type: :request do
 
     mid = state_for(p1)
     expect(mid["state"]).to include("round" => 2, "my_pick" => nil, "picked_indexes" => [2])
-    expect(mid["state"]["rounds"].first).to include("winner_wallet" => p1.wallet_address, "claimed_token_id" => theirs[2])
+    expect(mid["state"]["rounds"].first).to include("winner_wallet" => p2.wallet_address, "claimed_token_id" => mine[0])
     expect(mid["state"]["rounds"].first["my_picked_card"]).to eq("token_id" => theirs[2], "burn_power" => 5)
     expect(mid.to_json).not_to include(theirs[0], theirs[1]) # still face down
 
@@ -55,12 +55,12 @@ RSpec.describe "Api::V1::GameSessions (strength game)", type: :request do
 
     result = JSON.parse(response.body)["result"]
     expect(response).to have_http_status(:created)
-    expect(result).to include("draw" => false, "winner_wallet" => p1.wallet_address, "loser_wallet" => p2.wallet_address,
+    expect(result).to include("draw" => false, "winner_wallet" => p2.wallet_address, "loser_wallet" => p1.wallet_address,
                               "reason" => "most_rounds_won", "blockchain_status" => "skipped",
-                              "rounds_won" => { p1.wallet_address => 2, p2.wallet_address => 1 })
-    expect(result["claimed"].first).to eq("round" => 1, "token_id" => theirs[2],
-                                          "from_wallet" => p2.wallet_address, "to_wallet" => p1.wallet_address)
-    expect(state_for(p2)["result"]["winner_wallet"]).to eq(p1.wallet_address)
+                              "rounds_won" => { p1.wallet_address => 1, p2.wallet_address => 2 })
+    expect(result["claimed"].first).to eq("round" => 1, "token_id" => mine[0],
+                                          "from_wallet" => p1.wallet_address, "to_wallet" => p2.wallet_address)
+    expect(state_for(p2)["result"]["winner_wallet"]).to eq(p2.wallet_address)
   end
 
   it "answers 503 when card verification is down (real session)" do

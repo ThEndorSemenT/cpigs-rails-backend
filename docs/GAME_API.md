@@ -10,8 +10,8 @@ The existing `"logic"` game is untouched.
 2. **Rounds** – after both locked, 3 rounds. Each round both players pick **one of the opponent's cards** by position
    (`guess_card { index }`), simultaneously. A player's n-th pick is their round-n pick. An `index` already picked by that
    player in an earlier round → `422`; so is picking again before the round resolved, or before both locked.
-3. **Round comparison** – when both picked, the two cards are turned face up; the higher Burn Power wins the round and
-   **claims the card they picked** (the loser's card). Equal Burn Power → draw round (OPEN): no winner, no claim.
+3. **Round comparison** – when both picked, the two cards are turned face up; the owner of the higher Burn Power card wins the round
+   and **claims the other (lower) card**, which the loser owned (each player picks one of the opponent's cards, so you lose a card when it is lower than the one your opponent picked). Equal Burn Power → draw round (OPEN): no winner, no claim.
 4. **Game** – most rounds won wins; equal rounds → draw (OPEN, `StrengthEngine#judge_game`): no winner/loser.
 5. **Deadline** – each round has its own move deadline (`move_deadline_at` restarts when the cards lock and after every
    round). A player who misses it forfeits the remaining rounds: the opponent wins them (claiming nothing — OPEN) and
@@ -98,7 +98,7 @@ picked cards (`my_picked_card` / `their_picked_card` are `null`). A round counts
     "player1": { "wallet": "0x…", "picked_index": 2, "picked_card": { "token_id": "…", "burn_power": 5 } },
     "player2": { "wallet": "0x…", "picked_index": 0, "picked_card": { "token_id": "…", "burn_power": 1 } }
   },
-  "claimed_token_id": "…",            // winner's picked card (the loser's); null on a draw / forfeit
+  "claimed_token_id": "…",            // the lower card, owned by the loser; null on a draw / forfeit
   "score": { "player1": 1, "player2": 0 }   // rounds won so far
 }
 ```

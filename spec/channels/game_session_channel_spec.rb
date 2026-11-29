@@ -64,8 +64,8 @@ RSpec.describe GameSessionChannel, "game state", type: :channel do
     subscribe(session_id: session.to_param)
 
     result = transmissions.last["session"]["result"]
-    expect(result).to include("type" => "game_resolved", "winner_wallet" => p1.wallet_address,
-                              "rounds_won" => { p1.wallet_address => 2, p2.wallet_address => 1 })
-    expect(result["claimed"].map { |c| c["token_id"] }).to eq([theirs[2], theirs[1], mine[2]])
+    expect(result).to include("type" => "game_resolved", "winner_wallet" => p2.wallet_address,
+                              "rounds_won" => { p1.wallet_address => 1, p2.wallet_address => 2 })
+    expect(result["claimed"].map { |c| c["token_id"] }).to eq([mine[0], mine[1], theirs[0]])
   end
 end

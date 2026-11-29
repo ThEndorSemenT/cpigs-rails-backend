@@ -120,7 +120,7 @@ RSpec.describe Games::SubmitMove, "Strength" do
     end
 
     it "makes the player who missed the round forfeit the remaining rounds (the opponent wins them, claiming nothing)" do
-      play_round(session, p1, p2, 2, 0) # round 1: p1 wins, claims theirs[2]
+      play_round(session, p1, p2, 2, 0) # round 1: p2 wins, claims mine[0]
       pick(session, p1, 1)              # round 2: only p1 picks
       session.update!(move_deadline_at: 1.second.ago)
 
@@ -129,12 +129,12 @@ RSpec.describe Games::SubmitMove, "Strength" do
 
       expect(session.reload.status).to eq("resolved")
       expect(session.rounds.map { |r| [r.round, r.winner, r.forfeited, r.claimed_token_id] })
-        .to eq([[1, p1, false, theirs[2]], [2, p1, true, nil], [3, p1, true, nil]])
+        .to eq([[1, p2, false, mine[0]], [2, p1, true, nil], [3, p1, true, nil]])
       expect(session.game_result).to have_attributes(winner: p1, loser: p2, draw: false, outcome_reason: "most_rounds_won")
     end
 
     it "lets the forfeiting player lose even if they were ahead" do
-      play_round(session, p1, p2, 0, 2) # round 1: p2 wins (3 v 10)
+      play_round(session, p1, p2, 2, 0) # round 1: p2 wins (5 v 1)
       pick(session, p2, 1)              # round 2: only p2 picks → p1 forfeits
       session.update!(move_deadline_at: 1.second.ago)
       Games::MoveTimeout.new(session).call

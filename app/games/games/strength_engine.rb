@@ -7,8 +7,10 @@
 #                 (their position). { index: 0|1|2 } — index into the opponent's `select_cards` array.
 #                 Only allowed once BOTH players have locked their cards. An index cannot be picked twice by
 #                 the same player; a player's n-th `guess_card` move is their round-n pick.
-#   3. Comparison when both picked, the two cards are turned face up; the higher Burn Power wins the round
-#                 and CLAIMS the card they picked (the loser's). Equal Burn Power: no winner, no claim.
+#   3. Comparison when both picked, the two cards are turned face up; the owner of the higher Burn Power card
+#                 wins the round and CLAIMS the other (lower) card, which the loser owned. Each player's pick
+#                 is a card of the OPPONENT's, so you lose your card if it is lower than the one your
+#                 opponent picked. Equal Burn Power: no winner, no claim.
 #   Game winner = most rounds won; equal = draw (OPEN, see #judge_game).
 #
 # A round is "resolved" once its GameRound row exists (Games::ResolveRounds); that row also carries the
@@ -160,7 +162,9 @@ module Games
 
       pick1 = picked_card(player1, opponent, n)
       pick2 = picked_card(opponent, player1, n)
-      seat, reason = judge(pick1["burn_power"], pick2["burn_power"])
+      # pick1 is player2's card, pick2 is player1's: the owner of the higher card wins, so the seats are
+      # swapped. The winner claims the loser's card — the lower of the two picks.
+      seat, reason = judge(pick2["burn_power"], pick1["burn_power"])
       claimed = { player1: pick1, player2: pick2 }[seat]
       {
         round: n, draw: seat.nil?, forfeited: false, reason: reason,
