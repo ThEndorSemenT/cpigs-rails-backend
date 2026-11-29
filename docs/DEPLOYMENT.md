@@ -125,11 +125,23 @@ sudo systemctl reload nginx
 
 The config file is at `config/staging/nginx.conf` in the repository.
 
+**WebSockets (`/cable`):** the `location /cable` block (HTTP/1.1 plus `Upgrade`/`Connection` headers, driven by
+the `$connection_upgrade` map) is required. Without it Puma logs "Failed to upgrade to WebSocket" and clients
+silently fall back to polling. Certbot copies location blocks into the 443 server it generates, but if you
+hand-edit the installed file, keep `/cable` in the TLS server. Verify after a reload:
+
+```bash
+sudo nginx -T | grep -n -E "connection_upgrade|location /cable"
+journalctl --user -u cpigs-backend_puma_staging -n 200 | grep -c "Failed to upgrade"   # should stop growing
+```
+
+Cloudflare (if proxying the domain) must have Network → WebSockets enabled; it is on by default.
+
 ## TLS with Let's Encrypt
 
 ```bash
 sudo apt install certbot python3-certbot-nginx
-sudo certbot --nginx -d cpigs.to
+sudo certbot --nginx -d api-staging.corruptedpigs.com
 ```
 
 ## Deploying
