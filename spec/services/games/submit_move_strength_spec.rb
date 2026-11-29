@@ -38,7 +38,7 @@ RSpec.describe Games::SubmitMove, "Strength" do
       res = pick(session, p2, 0)
 
       expect(res.resolution_triggered).to be(true)
-      expect(res.game_result).to have_attributes(winner: p1, loser: p2, blockchain_status: "skipped")
+      expect(res.game_result).to have_attributes(winner: p2, loser: p1, blockchain_status: "skipped")
       expect(session.reload.status).to eq("resolved")
       expect(Games::ResolveSessionJob).not_to have_been_enqueued
       expect(Blockchain::NotifyResultJob).not_to have_been_enqueued

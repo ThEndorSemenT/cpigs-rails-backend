@@ -16,15 +16,15 @@ RSpec.describe Games::StrengthEngine do
     session.reload.game_result
   end
 
-  describe "comparison: the picked card with the most Burn Power wins" do
-    it "player1 wins when the card they picked is stronger" do
-      r = play(2, 0) # p1 picked 5, p2 picked 1
-      expect([r.winner, r.loser, r.draw, r.outcome_reason]).to eq([p1, p2, false, "higher_burn_power"])
+  describe "comparison: the owner of the higher picked card wins" do
+    it "player2 wins when their card (picked by p1) is stronger" do
+      r = play(2, 0) # p1 picked p2's 5, p2 picked p1's 1
+      expect([r.winner, r.loser, r.draw, r.outcome_reason]).to eq([p2, p1, false, "higher_burn_power"])
     end
 
-    it "player2 wins when the card they picked is stronger" do
-      r = play(0, 2) # p1 picked 3, p2 picked 10
-      expect([r.winner, r.loser, r.draw]).to eq([p2, p1, false])
+    it "player1 wins when their card (picked by p2) is stronger" do
+      r = play(0, 2) # p1 picked p2's 3, p2 picked p1's 10
+      expect([r.winner, r.loser, r.draw]).to eq([p1, p2, false])
     end
 
     # OPEN(product): equal Burn Power is not defined in the manual. Draw until confirmed (#judge).
@@ -49,16 +49,16 @@ RSpec.describe Games::StrengthEngine do
 
   describe "simulated games" do
     it "moves the card the winner picked from the loser to the winner" do
-      play(2, 0) # p1 wins by picking p2's 3rd card
-      expect(SimulatedNft.for_wallet(p1.wallet_address).pluck(:token_id)).to include(theirs[2])
-      expect(SimulatedNft.for_wallet(p2.wallet_address).pluck(:token_id)).not_to include(theirs[2])
-      expect(SimulatedNft.for_wallet(p1.wallet_address).count).to eq(4)
-      expect(SimulatedNft.for_wallet(p2.wallet_address).count).to eq(2)
+      play(2, 0) # p2's 5 beats p1's 1: p2 wins, taking p1's 1st card
+      expect(SimulatedNft.for_wallet(p2.wallet_address).pluck(:token_id)).to include(mine[0])
+      expect(SimulatedNft.for_wallet(p1.wallet_address).pluck(:token_id)).not_to include(mine[0])
+      expect(SimulatedNft.for_wallet(p2.wallet_address).count).to eq(4)
+      expect(SimulatedNft.for_wallet(p1.wallet_address).count).to eq(2)
     end
 
-    it "moves the picked card to player2 when player2 wins" do
+    it "moves the picked card to player1 when player1 wins" do
       play(0, 2)
-      expect(SimulatedNft.for_wallet(p2.wallet_address).pluck(:token_id)).to include(mine[2])
+      expect(SimulatedNft.for_wallet(p1.wallet_address).pluck(:token_id)).to include(theirs[0])
     end
 
     it "moves nothing on a draw" do

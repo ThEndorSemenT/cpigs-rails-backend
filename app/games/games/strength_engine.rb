@@ -6,7 +6,9 @@
 #   2. Picking    guess_card: each player picks ONE of the opponent's cards (their position).
 #                 { index: 0|1|2 }   — index into the opponent's `select_cards` array.
 #                 Only allowed once BOTH players have locked their cards.
-#   3. Comparison both picked cards are turned face up at once; the higher Burn Power wins.
+#   3. Comparison both picked cards are turned face up at once; the owner of the higher Burn Power card wins
+#                 and takes the lower one (the card they picked). You lose your card if it is lower than the
+#                 one your opponent picked.
 #
 # Cards are face down until the comparison: nothing about the opponent's cards (token_ids,
 # burn power) is exposed before resolution — see #public_state.
@@ -49,9 +51,11 @@ module Games
     # → { winner:, loser:, draw:, reason:, reveal: }
     def resolve!
       opponent = player2_or_cpu
+      # pick1 is player2's card and pick2 is player1's: the owner of the higher card wins (seats swapped
+      # for #judge), and takes the lower card, i.e. the one the winner picked.
       pick1 = picked_card(player1, opponent)
       pick2 = picked_card(opponent, player1)
-      winner_seat, reason = judge(pick1["burn_power"], pick2["burn_power"])
+      winner_seat, reason = judge(pick2["burn_power"], pick1["burn_power"])
 
       {
         winner: winner_seat == :player1 ? player1 : (winner_seat == :player2 ? opponent : nil),

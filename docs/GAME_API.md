@@ -9,7 +9,7 @@ The existing `"logic"` game is untouched.
 1. **Selection** – each player locks 3 cards, **face down** (`select_cards`).
 2. **Picking** – each player picks **one of the opponent's cards** by position (`guess_card { index }`). Only possible
    once **both** players locked their cards.
-3. **Comparison** – both picked cards are turned face up at once; the higher Burn Power wins.
+3. **Comparison** – both picked cards are turned face up at once; the owner of the higher Burn Power card wins and takes the lower one (the card they picked) — you lose your card if it is lower than the one your opponent picked.
    Equal Burn Power → **draw** (OPEN, see below): no winner/loser, nothing on-chain, `blockchain_status: "skipped"`.
 
 Cards are face down: **the opponent's token_ids and burn power are never sent before `game_resolved`**, and then only

@@ -38,10 +38,10 @@ RSpec.describe "Api::V1::GameSessions (strength game)", type: :request do
 
     result = JSON.parse(response.body)["result"]
     expect(response).to have_http_status(:created)
-    expect(result).to include("draw" => false, "winner_wallet" => p1.wallet_address, "loser_wallet" => p2.wallet_address,
+    expect(result).to include("draw" => false, "winner_wallet" => p2.wallet_address, "loser_wallet" => p1.wallet_address,
                               "reason" => "higher_burn_power", "blockchain_status" => "skipped")
     expect(result["reveal"]["player1"]["picked_card"]).to eq("token_id" => theirs[2], "burn_power" => 5)
-    expect(state_for(p2)["result"]["winner_wallet"]).to eq(p1.wallet_address)
+    expect(state_for(p2)["result"]["winner_wallet"]).to eq(p2.wallet_address)
   end
 
   it "answers 503 when card verification is down (real session)" do

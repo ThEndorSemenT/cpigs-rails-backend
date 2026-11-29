@@ -20,7 +20,7 @@ RSpec.describe Games::ResolveSession do
   it "records a decisive human game as awaiting_stakes (stake rule is OPEN) and does not enqueue the chain job" do
     play_real(i1: 2, i2: 0)
     result = described_class.new(session).call
-    expect(result).to have_attributes(winner: p1, loser: p2, draw: false, blockchain_status: "awaiting_stakes",
+    expect(result).to have_attributes(winner: p2, loser: p1, draw: false, blockchain_status: "awaiting_stakes",
                                       token_id_lost: nil, token_id_to_add_power: nil)
     expect(Blockchain::NotifyResultJob).not_to have_been_enqueued
   end
@@ -28,17 +28,17 @@ RSpec.describe Games::ResolveSession do
   it "enqueues the chain job (after commit) once the stakes are decided and valid" do
     play_real(i1: 2, i2: 0)
     allow(Games::StakeSelection).to receive(:call).and_return(
-      Games::StakeSelection::Selection.new(token_id_lost: c2.first, token_id_to_add_power: c1.last)
+      Games::StakeSelection::Selection.new(token_id_lost: c1.first, token_id_to_add_power: c2.last)
     )
     result = described_class.new(session).call
-    expect(result).to have_attributes(blockchain_status: "pending", token_id_lost: c2.first, token_id_to_add_power: c1.last)
+    expect(result).to have_attributes(blockchain_status: "pending", token_id_lost: c1.first, token_id_to_add_power: c2.last)
     expect(Blockchain::NotifyResultJob).to have_been_enqueued.with(result.id)
   end
 
   it "rejects stakes that violate ownership (loser must own lost, winner must own power)" do
     play_real(i1: 2, i2: 0)
     allow(Games::StakeSelection).to receive(:call).and_return(
-      Games::StakeSelection::Selection.new(token_id_lost: c1.first, token_id_to_add_power: c1.last) # lost card is the WINNER's
+      Games::StakeSelection::Selection.new(token_id_lost: c2.first, token_id_to_add_power: c2.last) # lost card is the WINNER's
     )
     expect(described_class.new(session).call.blockchain_status).to eq("awaiting_stakes")
   end
@@ -62,7 +62,7 @@ RSpec.describe Games::ResolveSession do
     play_real(i1: 2, i2: 0)
     expect { described_class.new(session).call }
       .to have_broadcasted_to("game_session_#{session.id}")
-      .with(hash_including(type: "game_resolved", draw: false, winner_wallet: p1.wallet_address,
+      .with(hash_including(type: "game_resolved", draw: false, winner_wallet: p2.wallet_address,
                            reveal: hash_including("player1" => hash_including("picked_index" => 2))))
   end
 
@@ -75,11 +75,11 @@ RSpec.describe Games::ResolveSession do
     it "validates ownership, stores the stakes and enqueues the job" do
       play_real(i1: 2, i2: 0)
       result = described_class.new(session).call
-      expect { result.apply_stakes!(Games::StakeSelection::Selection.new(token_id_lost: c1.first, token_id_to_add_power: c1.last)) }
+      expect { result.apply_stakes!(Games::StakeSelection::Selection.new(token_id_lost: c2.first, token_id_to_add_power: c2.last)) }
         .to raise_error(ArgumentError, /Invalid stakes/)
 
-      result.apply_stakes!(Games::StakeSelection::Selection.new(token_id_lost: c2.first, token_id_to_add_power: c1.first))
-      expect(result.reload).to have_attributes(blockchain_status: "pending", token_id_lost: c2.first)
+      result.apply_stakes!(Games::StakeSelection::Selection.new(token_id_lost: c1.first, token_id_to_add_power: c2.first))
+      expect(result.reload).to have_attributes(blockchain_status: "pending", token_id_lost: c1.first)
       expect(Blockchain::NotifyResultJob).to have_been_enqueued.with(result.id)
     end
   end
