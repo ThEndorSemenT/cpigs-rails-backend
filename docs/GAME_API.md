@@ -85,6 +85,7 @@ Everything from `docs/MATCHMAKING.md` plus:
 `reveal.playerN.picked_card` is the **opponent's** card that playerN picked. `blockchain_status`: `pending` (about to be
 sent) · `awaiting_stakes` (OPEN rule) · `submitted` (tx broadcast, `tx_hash` set) · `notified` (mined OK) · `failed` ·
 `skipped` (draw / simulation). Follow-ups arrive as `blockchain_status` events.
+Simulated sessions never touch the chain: the winner's picked card is instead moved in `simulated_nfts` (`docs/SIMULATION.md`).
 
 ## On-chain settlement (real sessions only)
 

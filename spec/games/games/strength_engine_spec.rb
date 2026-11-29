@@ -47,6 +47,28 @@ RSpec.describe Games::StrengthEngine do
     end
   end
 
+  describe "simulated games" do
+    it "moves the card the winner picked from the loser to the winner" do
+      play(2, 0) # p1 wins by picking p2's 3rd card
+      expect(SimulatedNft.for_wallet(p1.wallet_address).pluck(:token_id)).to include(theirs[2])
+      expect(SimulatedNft.for_wallet(p2.wallet_address).pluck(:token_id)).not_to include(theirs[2])
+      expect(SimulatedNft.for_wallet(p1.wallet_address).count).to eq(4)
+      expect(SimulatedNft.for_wallet(p2.wallet_address).count).to eq(2)
+    end
+
+    it "moves the picked card to player2 when player2 wins" do
+      play(0, 2)
+      expect(SimulatedNft.for_wallet(p2.wallet_address).pluck(:token_id)).to include(mine[2])
+    end
+
+    it "moves nothing on a draw" do
+      SimulatedNft.where(token_id: theirs[2]).update_all(burn_power: 10)
+      play(2, 2)
+      expect(SimulatedNft.for_wallet(p1.wallet_address).count).to eq(3)
+      expect(SimulatedNft.for_wallet(p2.wallet_address).count).to eq(3)
+    end
+  end
+
   describe "gating and validation" do
     it "does not accept a pick until both players locked their cards" do
       expect(pick(session, p1, 0).error).to match(/lock your cards/)

@@ -53,7 +53,21 @@ module Games
         game_result.blockchain_status = "skipped"
       end
       game_result.save!
+      transfer_simulated_card(game_result)
       game_result
+    end
+
+    # Simulation never touches the chain, so the winner's claim is applied to `simulated_nfts` instead:
+    # the winner takes the card they picked. Same transaction as the result (the caller holds the lock).
+    def transfer_simulated_card(game_result)
+      return unless @session.simulation? && game_result.winner && game_result.loser
+
+      seat = (game_result.reveal || {}).values.find { |r| r.is_a?(Hash) && r["wallet"] == game_result.winner.wallet_address }
+      token_id = seat&.dig("picked_card", "token_id")
+      return if token_id.blank?
+
+      Simulation::TransferCard.call(from: game_result.loser.wallet_address, to: game_result.winner.wallet_address,
+                                    token_id: token_id)
     end
   end
 end
