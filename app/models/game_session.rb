@@ -21,7 +21,6 @@ class GameSession < ApplicationRecord
   belongs_to :current_player, class_name: "Player", optional: true
   belongs_to :winner,         class_name: "Player", optional: true
   has_many   :moves,          dependent: :destroy
-  has_many   :rounds,         -> { order(:round) }, class_name: "GameRound", dependent: :destroy
   has_one    :game_result,    dependent: :destroy
 
   # Reason the session was closed; stored in metadata["expired_reason"].

@@ -10,8 +10,7 @@ module Games
     Selection = Struct.new(:token_id_lost, :token_id_to_add_power, keyword_init: true)
 
     # → Selection or nil (undefined / not decided yet).
-    # `claimed_token_id`: the card a Strength round claimed (always the `token_id_lost`); nil for other games.
-    def self.call(session:, winner:, loser:, claimed_token_id: nil)
+    def self.call(session:, winner:, loser:)
       nil
     end
 

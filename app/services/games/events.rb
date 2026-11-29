@@ -21,11 +21,6 @@ module Games
       broadcast(session, type: "cards_locked", session_id: session.to_param)
     end
 
-    # One Strength round resolved (including the last one). Both picked cards are revealed.
-    def round_resolved(round)
-      broadcast(round.game_session, round.resolved_payload)
-    end
-
     def game_resolved(game_result) = broadcast(game_result.game_session, game_result.result_payload)
 
     def blockchain_status(game_result) = broadcast(game_result.game_session, game_result.blockchain_payload)

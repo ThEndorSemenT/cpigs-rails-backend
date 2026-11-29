@@ -3,9 +3,8 @@
 # so a reconnecting client never misses a phase. Broadcast events (full shapes: docs/GAME_API.md):
 #   cards_locked      – both players locked their cards; pick phase starts (no card data: cards are face down)
 #   move_received     – a player submitted a move (type only, never the payload)
-#   round_resolved    – Strength: one round's outcome + the two picked cards turned face up (after every round)
-#   game_resolved     – Strength: rounds won + claimed cards; Logic: outcome + reveal (+ stakes, blockchain_status)
-#   blockchain_status – on-chain settlement progress (Strength: per round, with `round`)
+#   game_resolved     – outcome + the two picked cards turned face up (+ stakes, blockchain_status)
+#   blockchain_status – on-chain settlement progress (submitted / notified / failed / skipped)
 #   expired           – matchmaking/move deadline expired (see docs/MATCHMAKING.md)
 class GameSessionChannel < ApplicationCable::Channel
   def subscribed

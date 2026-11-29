@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -86,33 +86,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_100000) do
     t.index ["game_session_id"], name: "index_game_results_on_game_session_id", unique: true
   end
 
-  create_table "game_rounds", force: :cascade do |t|
-    t.datetime "blockchain_notified_at"
-    t.text "blockchain_raw_tx"
-    t.string "blockchain_status", default: "skipped", null: false
-    t.jsonb "blockchain_tx_data", default: {}
-    t.string "blockchain_tx_hash"
-    t.string "claimed_token_id"
-    t.datetime "created_at", null: false
-    t.boolean "draw", default: false, null: false
-    t.boolean "forfeited", default: false, null: false
-    t.bigint "game_session_id", null: false
-    t.bigint "loser_id"
-    t.string "outcome_reason"
-    t.jsonb "reveal", default: {}, null: false
-    t.integer "round", null: false
-    t.string "token_id_lost"
-    t.string "token_id_to_add_power"
-    t.datetime "updated_at", null: false
-    t.bigint "winner_id"
-    t.index ["blockchain_status"], name: "index_game_rounds_on_blockchain_status"
-    t.index ["blockchain_tx_hash"], name: "index_game_rounds_on_blockchain_tx_hash"
-    t.index ["game_session_id", "round"], name: "index_game_rounds_on_game_session_id_and_round", unique: true
-    t.index ["game_session_id"], name: "index_game_rounds_on_game_session_id"
-    t.index ["loser_id"], name: "index_game_rounds_on_loser_id"
-    t.index ["winner_id"], name: "index_game_rounds_on_winner_id"
-  end
-
   create_table "game_sessions", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.bigint "current_player_id"
@@ -177,8 +150,4 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_100000) do
     t.index ["wallet_address", "collection", "token_id"], name: "index_simulated_nfts_on_wallet_collection_token", unique: true
     t.index ["wallet_address"], name: "index_simulated_nfts_on_wallet_address"
   end
-
-  add_foreign_key "game_rounds", "game_sessions"
-  add_foreign_key "game_rounds", "players", column: "loser_id"
-  add_foreign_key "game_rounds", "players", column: "winner_id"
 end

@@ -65,11 +65,9 @@ Move submission, phases, payloads and result events: **docs/GAME_API.md**.
 ## Move deadline
 
 `Games::MoveDeadlineJob` runs at `move_deadline_at`; if moves are pending the session
-is handled by `Games::MoveTimeout`: the session becomes `expired` (reason `move_timeout`), except in the pick
-phase of a Strength game, where the one player who missed the round forfeits the remaining rounds and the game
-resolves (see `docs/GAME_API.md`). `Games::SubmitMove` rejects moves after the deadline (`"Move deadline passed"`)
-and runs the same handling. Strength restarts the deadline when the cards lock and after every round
-(`move_deadline_at` changes: re-read it from `session_state` / the GET). TODO(product): confirm 60s.
+becomes `expired` (reason `move_timeout`). `Games::SubmitMove` rejects moves after
+the deadline (`"Move deadline passed"`) and expires the session. TODO(product): confirm
+60s and whether late = forfeit for the late player only.
 
 ## Sidekiq
 
