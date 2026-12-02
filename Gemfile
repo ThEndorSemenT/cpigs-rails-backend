@@ -16,6 +16,10 @@ gem "connection_pool", "~> 2.4"
 # Audit trail on Article model
 gem "audited", "~> 5.0"
 
+# Admin area (/admin): Devise for AdminUser login, Administrate for the UI
+gem "devise", "~> 4.9"
+gem "administrate", "~> 1.0"
+
 # HTTP client (NewsAPI + Telegram + blockchain notifications)
 gem "faraday", "~> 2.0"
 gem "faraday-retry", "~> 2.0"

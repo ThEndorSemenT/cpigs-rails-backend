@@ -1,0 +1,16 @@
+<nav class="navigation">
+  <% Administrate::Namespace.new(namespace).resources_with_index_route.each do |resource| %>
+    <%= link_to(
+      display_resource_name(resource),
+      resource_index_route(resource),
+      class: "navigation__link navigation__link--#{nav_link_state(resource)}"
+    ) if accessible_action?(model_from_resource(resource), :index) %>
+  <% end %>
+
+  <%= link_to "Simulation cards", admin_simulation_cards_path,
+        class: "navigation__link navigation__link--#{controller_name == 'simulation_cards' ? 'active' : 'inactive'}" %>
+  <%= link_to "Sidekiq", "/sk", class: "navigation__link navigation__link--inactive" %>
+
+  <%= button_to "Sign out (#{current_admin_user.email})", destroy_admin_user_session_path,
+        method: :delete, class: "button button--alt button--nav" %>
+</nav>

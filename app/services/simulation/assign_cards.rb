@@ -8,13 +8,13 @@ module Simulation
     def self.call(**kwargs) = new(**kwargs).call
 
     def initialize(wallet:, count:, collection: Simulation.collection)
-      @wallet     = wallet.to_s.downcase
+      @wallet     = wallet
       @count      = count.to_i
       @collection = collection.presence || Simulation.collection
     end
 
     def call
-      raise ArgumentError, "Invalid wallet address" unless @wallet.match?(Simulation::WALLET_FORMAT)
+      @wallet = Simulation.normalize_wallet!(@wallet)
       raise ArgumentError, "count must be positive" unless @count.positive?
 
       catalog = Catalog.entries(@collection)

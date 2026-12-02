@@ -1,0 +1,62 @@
+<% content_for(:title) { "Simulation cards" } %>
+
+<header class="main-content__header">
+  <h1 class="main-content__page-title">Simulation cards</h1>
+</header>
+
+<section class="main-content__body">
+  <h2>Assign cards</h2>
+  <%= form_with url: admin_simulation_cards_path, method: :post, class: "form" do |f| %>
+    <div class="field-unit field-unit--string">
+      <div class="field-unit__label"><%= f.label :wallet, "Wallet (0x + 40 hex)" %></div>
+      <div class="field-unit__field"><%= f.text_field :wallet, value: @wallet, placeholder: "0x…", required: true, size: 46 %></div>
+    </div>
+    <div class="field-unit field-unit--number">
+      <div class="field-unit__label"><%= f.label :count, "How many" %></div>
+      <div class="field-unit__field"><%= f.number_field :count, value: 5, min: 1, required: true %></div>
+    </div>
+    <div class="field-unit field-unit--select">
+      <div class="field-unit__label"><%= f.label :collection, "Collection" %></div>
+      <div class="field-unit__field"><%= f.select :collection, @collections, selected: Simulation.collection %></div>
+    </div>
+    <div class="form-actions"><%= f.submit "Assign", class: "button" %></div>
+  <% end %>
+
+  <h2>Look up / reset a wallet</h2>
+  <%= form_with url: admin_simulation_cards_path, method: :get, class: "form" do |f| %>
+    <div class="field-unit field-unit--string">
+      <div class="field-unit__field"><%= f.text_field :wallet, value: @wallet, placeholder: "0x…", size: 46 %></div>
+    </div>
+    <div class="form-actions"><%= f.submit "List cards", name: nil, class: "button button--alt" %></div>
+  <% end %>
+
+  <% if @cards %>
+    <h3><%= @cards.size %> card(s) for <%= @wallet.downcase %></h3>
+    <% if @cards.any? %>
+      <table class="collection-list">
+        <thead>
+          <tr>
+            <th class="cell-label">Collection</th><th class="cell-label">Token</th><th class="cell-label">Name</th>
+            <th class="cell-label">Burn power</th><th class="cell-label">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @cards.each do |nft| %>
+            <tr class="table__row">
+              <td class="cell-data"><%= nft.collection %></td>
+              <td class="cell-data"><%= nft.token_id %></td>
+              <td class="cell-data"><%= nft.name %></td>
+              <td class="cell-data"><%= nft.burn_power %></td>
+              <td class="cell-data"><%= nft.status %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+
+      <%= button_to "Delete all #{@cards.size} cards", admin_simulation_cards_path(wallet: @wallet),
+            method: :delete, class: "button button--danger",
+            form: { data: { turbo_confirm: "Delete all simulated cards of this wallet?" },
+                    onsubmit: "return confirm('Delete all simulated cards of this wallet?')" } %>
+    <% end %>
+  <% end %>
+</section>
