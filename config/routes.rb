@@ -1,7 +1,28 @@
 Rails.application.routes.draw do
   require "sidekiq/web"
   require "sidekiq/cron/web"
-  mount Sidekiq::Web, at: "/sk"
+
+  # Back-office login (email + password). No registration: see `rake admin:create`.
+  devise_for :admin_users, path: "admin", skip: :registrations,
+             path_names: { sign_in: "login", sign_out: "logout" }
+
+  authenticate :admin_user do
+    mount Sidekiq::Web, at: "/sk"
+  end
+
+  # Back-office UI (Administrate). Game data is read-only; simulated NFTs and
+  # admin users are editable.
+  namespace :admin do
+    resources :players,       only: %i[index show]
+    resources :game_sessions, only: %i[index show]
+    resources :game_results,  only: %i[index show]
+    resources :moves,         only: %i[index show]
+    resources :simulated_nfts
+    resources :admin_users
+    resource  :simulation_cards, path: "simulation-cards", only: %i[show create destroy]
+
+    root to: "simulated_nfts#index"
+  end
 
   # Action Cable WebSocket endpoint
   mount ActionCable.server => "/cable"

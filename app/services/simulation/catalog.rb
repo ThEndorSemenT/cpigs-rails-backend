@@ -6,6 +6,11 @@ module Simulation
 
     DIR = Rails.root.join("config/simulation/collections")
 
+    # Names of the collections that have a catalog file.
+    def self.collections
+      Dir[DIR.join("*.yml")].map { |f| File.basename(f, ".yml") }.sort
+    end
+
     def self.entries(collection)
       name = collection.to_s
       raise UnknownCollection, "Invalid collection name: #{name.inspect}" unless name.match?(/\A[a-z0-9_-]+\z/i)
