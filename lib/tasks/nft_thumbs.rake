@@ -1,10 +1,9 @@
 require "json"
 require "net/http"
 require "uri"
-require "yaml"
 
 namespace :nft do
-  desc "Add thumb_url to catalog entries whose tokens OpenSea has minted (uses OPENSEA_API_KEY if set, else an instant key)"
+  desc "Sync full-size image URLs of minted tokens from OpenSea into nft_thumbnails (uses OPENSEA_API_KEY if set, else an instant key)"
   task sync_thumbs: :environment do
     # An OPENSEA_API_KEY in the environment wins. Otherwise an instant key is
     # created for this run (no account needed; it expires after 7 days).
@@ -16,8 +15,6 @@ namespace :nft do
     end
     api_key = ENV["OPENSEA_API_KEY"].presence || create_instant_key.call
     slug = ENV.fetch("OPENSEA_COLLECTION_SLUG", "cpigs-collection-879234287")
-    thumb_width = ENV.fetch("NFT_THUMB_WIDTH", "200")
-    catalog_path = Rails.root.join("config/simulation/collections/#{slug}.yml").to_s
 
     minted = {}
     cursor = nil
@@ -37,31 +34,12 @@ namespace :nft do
       break if cursor.blank?
     end
 
-    entries = YAML.load_file(catalog_path)
-    updated = 0
-    entries.each do |entry|
-      image = minted[entry["token_id"]]
-      if image
-        separator = image.include?("?") ? "&" : "?"
-        entry["thumb_url"] = "#{image}#{separator}w=#{thumb_width}"
-        updated += 1
-      else
-        entry.delete("thumb_url")
-      end
+    now = Time.current
+    rows = minted.map do |token_id, image_url|
+      { collection: slug, token_id: token_id, image_url: image_url, created_at: now, updated_at: now }
     end
+    NftThumbnail.upsert_all(rows, unique_by: %i[collection token_id]) if rows.any?
 
-    header = File.readlines(catalog_path).take_while { |line| line.start_with?("#") }.join
-    body = entries.map do |entry|
-      fields = %w[token_id name image burn_power thumb_url].filter_map do |key|
-        next unless entry.key?(key)
-
-        value = entry[key]
-        "#{key}: #{value.is_a?(String) ? value.to_json : value}"
-      end
-      "- #{fields.join("\n  ")}"
-    end
-    File.write(catalog_path, "#{header}#{body.join("\n")}\n")
-
-    puts "OpenSea reports #{minted.size} minted token(s); #{updated} catalog entr#{updated == 1 ? 'y' : 'ies'} now have thumb_url"
+    puts "Synced #{rows.size} minted token(s) for #{slug}"
   end
 end

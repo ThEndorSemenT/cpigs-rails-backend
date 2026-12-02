@@ -3,82 +3,66 @@
   name: "Corrupted Pig #1"
   image: "ipfs://QmWxKnBxeRQ9ZreCcgn4GuJwPcccyvakfmXBUkEF9ZZsbm/1.png"
   burn_power: 7
-  thumb_url: "https://i2c.seadn.io/polygon/0xc03b2ed81cfce282d5cd921d429262f7cca3651f/29626ad208ba993e055eb883d77ec8/ef29626ad208ba993e055eb883d77ec8.png?w=200"
 - token_id: "2"
   name: "Corrupted Pig #2"
   image: "ipfs://QmWxKnBxeRQ9ZreCcgn4GuJwPcccyvakfmXBUkEF9ZZsbm/2.png"
   burn_power: 4
-  thumb_url: "https://i2c.seadn.io/polygon/0xc03b2ed81cfce282d5cd921d429262f7cca3651f/f53ab2c99216f119e8a437b1ae6877/e2f53ab2c99216f119e8a437b1ae6877.png?w=200"
 - token_id: "3"
   name: "Corrupted Pig #3"
   image: "ipfs://QmWxKnBxeRQ9ZreCcgn4GuJwPcccyvakfmXBUkEF9ZZsbm/3.png"
   burn_power: 13
-  thumb_url: "https://i2c.seadn.io/polygon/0xc03b2ed81cfce282d5cd921d429262f7cca3651f/4af008bebdbc3598facef901ff2644/e74af008bebdbc3598facef901ff2644.png?w=200"
 - token_id: "4"
   name: "Corrupted Pig #4"
   image: "ipfs://QmWxKnBxeRQ9ZreCcgn4GuJwPcccyvakfmXBUkEF9ZZsbm/4.png"
   burn_power: 15
-  thumb_url: "https://i2c.seadn.io/polygon/0xc03b2ed81cfce282d5cd921d429262f7cca3651f/7f16445d852447dd29afa348e28636/657f16445d852447dd29afa348e28636.png?w=200"
 - token_id: "5"
   name: "Corrupted Pig #5"
   image: "ipfs://QmWxKnBxeRQ9ZreCcgn4GuJwPcccyvakfmXBUkEF9ZZsbm/5.png"
   burn_power: 11
-  thumb_url: "https://i2c.seadn.io/polygon/0xc03b2ed81cfce282d5cd921d429262f7cca3651f/1ed462c1a10636e4b0bb3b2fc9dc42/461ed462c1a10636e4b0bb3b2fc9dc42.png?w=200"
 - token_id: "6"
   name: "Corrupted Pig #6"
   image: "ipfs://QmWxKnBxeRQ9ZreCcgn4GuJwPcccyvakfmXBUkEF9ZZsbm/6.png"
   burn_power: 8
-  thumb_url: "https://i2c.seadn.io/polygon/0xc03b2ed81cfce282d5cd921d429262f7cca3651f/e2a5fab402d655a6021b1a5070ee66/44e2a5fab402d655a6021b1a5070ee66.png?w=200"
 - token_id: "7"
   name: "Corrupted Pig #7"
   image: "ipfs://QmWxKnBxeRQ9ZreCcgn4GuJwPcccyvakfmXBUkEF9ZZsbm/7.png"
   burn_power: 13
-  thumb_url: "https://i2c.seadn.io/polygon/0xc03b2ed81cfce282d5cd921d429262f7cca3651f/6f263232f3af0eb36828026d110f83/226f263232f3af0eb36828026d110f83.png?w=200"
 - token_id: "8"
   name: "Corrupted Pig #8"
   image: "ipfs://QmWxKnBxeRQ9ZreCcgn4GuJwPcccyvakfmXBUkEF9ZZsbm/8.png"
   burn_power: 5
-  thumb_url: "https://i2c.seadn.io/polygon/0xc03b2ed81cfce282d5cd921d429262f7cca3651f/3071a6f474af09980fcaa5a5d25fc1/7d3071a6f474af09980fcaa5a5d25fc1.png?w=200"
 - token_id: "9"
   name: "Corrupted Pig #9"
   image: "ipfs://QmWxKnBxeRQ9ZreCcgn4GuJwPcccyvakfmXBUkEF9ZZsbm/9.png"
   burn_power: 7
-  thumb_url: "https://i2c.seadn.io/polygon/0xc03b2ed81cfce282d5cd921d429262f7cca3651f/c2746f8d8a89b763bd05ae680b1f1f/70c2746f8d8a89b763bd05ae680b1f1f.png?w=200"
 - token_id: "10"
   name: "Corrupted Pig #10"
   image: "ipfs://QmWxKnBxeRQ9ZreCcgn4GuJwPcccyvakfmXBUkEF9ZZsbm/10.png"
   burn_power: 10
-  thumb_url: "https://i2c.seadn.io/polygon/0xc03b2ed81cfce282d5cd921d429262f7cca3651f/813e001018604f749a5b253e244ed4/1d813e001018604f749a5b253e244ed4.png?w=200"
 - token_id: "11"
   name: "Corrupted Pig #11"
   image: "ipfs://QmWxKnBxeRQ9ZreCcgn4GuJwPcccyvakfmXBUkEF9ZZsbm/11.png"
   burn_power: 3
-  thumb_url: "https://i2c.seadn.io/polygon/0xc03b2ed81cfce282d5cd921d429262f7cca3651f/af27f52bfe776b456147bd601687f9/adaf27f52bfe776b456147bd601687f9.png?w=200"
 - token_id: "12"
   name: "Corrupted Pig #12"
   image: "ipfs://QmWxKnBxeRQ9ZreCcgn4GuJwPcccyvakfmXBUkEF9ZZsbm/12.png"
   burn_power: 7
-  thumb_url: "https://i2c.seadn.io/polygon/0xc03b2ed81cfce282d5cd921d429262f7cca3651f/44acc2a8d7df3d0cf7ae2e2cb97476/2d44acc2a8d7df3d0cf7ae2e2cb97476.png?w=200"
 - token_id: "13"
   name: "Corrupted Pig #13"
   image: "ipfs://QmWxKnBxeRQ9ZreCcgn4GuJwPcccyvakfmXBUkEF9ZZsbm/13.png"
   burn_power: 11
-  thumb_url: "https://i2c.seadn.io/polygon/0xc03b2ed81cfce282d5cd921d429262f7cca3651f/07fdb9801844cc289d381a7b087cb4/8d07fdb9801844cc289d381a7b087cb4.png?w=200"
 - token_id: "14"
   name: "Corrupted Pig #14"
   image: "ipfs://QmWxKnBxeRQ9ZreCcgn4GuJwPcccyvakfmXBUkEF9ZZsbm/14.png"
   burn_power: 11
-  thumb_url: "https://i2c.seadn.io/polygon/0xc03b2ed81cfce282d5cd921d429262f7cca3651f/111c041fe8683397f095b2f539a0ee/24111c041fe8683397f095b2f539a0ee.png?w=200"
 - token_id: "15"
   name: "Corrupted Pig #15"
   image: "ipfs://QmWxKnBxeRQ9ZreCcgn4GuJwPcccyvakfmXBUkEF9ZZsbm/15.png"
   burn_power: 8
-  thumb_url: "https://i2c.seadn.io/polygon/0xc03b2ed81cfce282d5cd921d429262f7cca3651f/87e531130437af0722482a56d81e6a/5487e531130437af0722482a56d81e6a.png?w=200"
 - token_id: "16"
   name: "Corrupted Pig #16"
   image: "ipfs://QmWxKnBxeRQ9ZreCcgn4GuJwPcccyvakfmXBUkEF9ZZsbm/16.png"
   burn_power: 5
-  thumb_url: "https://i2c.seadn.io/polygon/0xc03b2ed81cfce282d5cd921d429262f7cca3651f/9488bf43e900c954049925d997ae62/f89488bf43e900c954049925d997ae62.png?w=200"
 - token_id: "17"
   name: "Corrupted Pig #17"
   image: "ipfs://QmWxKnBxeRQ9ZreCcgn4GuJwPcccyvakfmXBUkEF9ZZsbm/17.png"

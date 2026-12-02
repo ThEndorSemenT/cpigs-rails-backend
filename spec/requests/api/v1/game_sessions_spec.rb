@@ -30,7 +30,9 @@ RSpec.describe "Api::V1::GameSessions (strength game)", type: :request do
     expect(body["state"]).to include("cards_locked" => true, "my_pick" => nil)
     expect(body["state"]["my_cards"].map { |c| c["token_id"] }).to eq(mine)
     expect(body["result"]).to be_nil
-    expect(body.to_json).not_to include(*theirs) # opponent token_ids never leave the server before the reveal
+    # opponent token_ids never leave the server before the reveal (matched as quoted JSON strings,
+    # so a timestamp such as "2026-12-02" cannot match the token id "2-0")
+    expect(body.to_json).not_to include(*theirs.map { |id| %("#{id}") })
 
     post_move(p1, "guess_card", { index: 2 })
     expect(JSON.parse(response.body)).to include("resolution_triggered" => false)

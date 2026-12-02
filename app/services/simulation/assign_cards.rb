@@ -36,8 +36,7 @@ module Simulation
       {
         wallet_address: @wallet, collection: @collection, token_id: entry["token_id"],
         name: entry["name"], image_url: entry["image"], burn_power: entry["burn_power"].to_i,
-        status: "available", metadata: entry["thumb_url"] ? { thumb_url: entry["thumb_url"] } : {},
-        created_at: now, updated_at: now
+        status: "available", metadata: {}, created_at: now, updated_at: now
       }
     end
   end
