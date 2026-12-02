@@ -1,5 +1,10 @@
 # frozen_string_literal: true
 
+# Devise ships app/mailers/devise/mailer.rb, which only defines Devise::Mailer
+# when ActionMailer is loaded. This app keeps ActionMailer disabled (no
+# :recoverable/:confirmable), so Zeitwerk must not try to eager load it.
+Rails.autoloaders.main.ignore(Devise::Engine.root.join("app/mailers")) unless defined?(ActionMailer)
+
 # Assuming you have not yet modified this file, each configuration option below
 # is set to its default value. Note that some are commented out while others
 # are not: uncommented lines are intended to protect your configuration from
