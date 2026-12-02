@@ -42,7 +42,7 @@ services:
     environment:
       DATABASE_URL: postgresql://cpigs:cpigs_password@postgres/cpigs_news_bot_development
       REDIS_URL: redis://redis:6379/0
-      ALLOWED_ORIGINS: https://cpigstest.umaboaquestao.pt
+      ALLOWED_ORIGINS: http://localhost:3000,http://localhost:3001,https://cpigstest.umaboaquestao.pt
       SIMULATION_ALLOWED: "true"
       SIMULATION_COLLECTION: cpigs-collection-879234287
     ports:
