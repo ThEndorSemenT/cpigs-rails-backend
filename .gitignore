@@ -47,3 +47,6 @@ ARCHITECTURE*.md
 INFRA*.md
 docs/architecture/
 docs/infra/
+
+# Local prompts for Claude sessions
+/docs/prompts/

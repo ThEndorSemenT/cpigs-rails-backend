@@ -18,6 +18,7 @@ Rails.application.routes.draw do
     resources :game_results,  only: %i[index show]
     resources :moves,         only: %i[index show]
     resources :simulated_nfts
+    resources :charities
     resources :admin_users
     resource  :simulation_cards, path: "simulation-cards", only: %i[show create destroy]
 
@@ -39,6 +40,7 @@ Rails.application.routes.draw do
       get  "players/:wallet_address/nonce",        to: "players#nonce"
       get  "players/:wallet_address/cards",        to: "player_cards#index"
       get  "players/:wallet_address",              to: "players#show"
+      get  "charities",                            to: "charities#index"
       post "matchmaking",                          to: "matchmaking#create"
       resources :game_sessions, only: %i[show] do
         post "moves", to: "game_sessions#submit_move", on: :member

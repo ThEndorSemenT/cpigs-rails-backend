@@ -100,7 +100,7 @@ CPIGS_NEWS_BOT_DATABASE_PASSWORD=your_db_password_here
 # Optional: allow clients to request simulation ("test mode", no chain). Defaults to
 # false in production. The frontend decides per request (X-Simulation: on); the
 # backend only obeys when this is true. Set it for both Puma and Sidekiq (same env file).
-# SIMULATION_ALLOWED=true
+# SIMULATION_ALLOWED=true   # also makes GET /api/v1/charities report specimen: true
 # SIMULATION_COLLECTION=cpigs-collection-879234287
 ```
 See `docs/SIMULATION.md` for seeding cards and the isolation rules. The nginx/proxy in front must pass the `X-Simulation` header and the `/cable` query string unchanged.

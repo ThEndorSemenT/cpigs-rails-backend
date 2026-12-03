@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "Admin dashboards", type: :request do
   before { sign_in create(:admin_user) }
 
-  %w[players game_sessions game_results moves simulated_nfts admin_users].each do |resource|
+  %w[players game_sessions game_results moves simulated_nfts charities admin_users].each do |resource|
     it "lists #{resource}" do
       get "/admin/#{resource}"
       expect(response).to have_http_status(:ok)

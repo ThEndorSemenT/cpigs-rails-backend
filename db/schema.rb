@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_232314) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -79,6 +79,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_232314) do
     t.index ["created_at"], name: "index_audits_on_created_at"
     t.index ["request_uuid"], name: "index_audits_on_request_uuid"
     t.index ["user_id", "user_type"], name: "user_index"
+  end
+
+  create_table "charities", force: :cascade do |t|
+    t.boolean "approved", default: false, null: false
+    t.string "contact"
+    t.string "contact_person"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.boolean "highlighted", default: false, null: false
+    t.string "name", null: false
+    t.text "postal_address"
+    t.string "sector"
+    t.datetime "updated_at", null: false
+    t.string "wallet_address", null: false
+    t.index ["approved", "highlighted"], name: "index_charities_on_approved_and_highlighted"
+    t.index ["wallet_address"], name: "index_charities_on_wallet_address", unique: true
   end
 
   create_table "game_results", force: :cascade do |t|
