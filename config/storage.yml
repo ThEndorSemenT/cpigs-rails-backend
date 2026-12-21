@@ -1,0 +1,9 @@
+# Uploads live on the server's disk. In production `storage/` is a Capistrano
+# linked dir, so files survive deploys. Include it in backups.
+local:
+  service: Disk
+  root: <%= Rails.root.join("storage") %>
+
+test:
+  service: Disk
+  root: <%= Rails.root.join("tmp/storage") %>

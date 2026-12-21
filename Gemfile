@@ -31,6 +31,10 @@ gem "blueprinter"
 # Ethereum / SIWE — wallet signature verification
 gem "eth", "~> 0.5"
 
+# Active Storage uploads, optimised with libvips before they are stored (WebImage).
+gem "image_processing", "~> 1.14"
+gem "ruby-vips", "~> 2.3", require: false
+
 # AI relevance filtering
 gem "ruby-openai", "~> 7.0"
 

@@ -66,6 +66,14 @@ sudo systemctl start redis-server
 sudo apt install nginx
 ```
 
+#### 5b. Install libvips
+
+Good deed pictures are resized and compressed on upload, which needs the system library:
+
+```bash
+sudo apt install libvips
+```
+
 #### 6. Enable systemd lingering for deploy user
 This allows user services (Puma, Sidekiq) to run without an active session:
 ```bash
@@ -171,6 +179,24 @@ ssh ubq "tail -f /var/www/cpigs-backend/current/log/production.log"
 # Rails console on server
 ssh ubq "cd /var/www/cpigs-backend/current && bundle exec rails console -e production"
 ```
+
+## Uploaded files (good deeds)
+
+Uploads are stored on the server's disk (Active Storage), in `shared/storage`, which
+Capistrano links into every release. They are served through Rails with public cache
+headers, so Cloudflare (already proxying the domain) caches them.
+
+**Backups:** the database and `shared/storage` belong together; back up both.
+
+First-time setup, after installing libvips and deploying (restart Sidekiq too), import the
+frontend's archive. From your machine, with the frontend repo on the branch that has it:
+
+```bash
+bundle exec cap staging good_deeds:import FRONTEND=~/web3/corruptedpigs/nextjs-ic-starter
+```
+
+It uploads `archive.json` and `public/good-deeds`, runs `rails good_deeds:import` on the
+server and removes the uploaded copy. Days that already exist are skipped.
 
 ## Sidekiq Worker
 

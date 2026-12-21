@@ -19,11 +19,16 @@ Rails.application.routes.draw do
     resources :moves,         only: %i[index show]
     resources :simulated_nfts
     resources :charities
+    resources :good_deeds
     resources :admin_users
     resource  :simulation_cards, path: "simulation-cards", only: %i[show create destroy]
 
     root to: "simulated_nfts#index"
   end
+
+  # Active Storage ships an upload endpoint without authentication. Nothing uses it
+  # (uploads go through the admin forms), so close it.
+  post "/rails/active_storage/direct_uploads", to: proc { [404, {}, []] }
 
   # Action Cable WebSocket endpoint
   mount ActionCable.server => "/cable"
@@ -41,6 +46,7 @@ Rails.application.routes.draw do
       get  "players/:wallet_address/cards",        to: "player_cards#index"
       get  "players/:wallet_address",              to: "players#show"
       get  "charities",                            to: "charities#index"
+      get  "good_deeds",                           to: "good_deeds#index"
       post "matchmaking",                          to: "matchmaking#create"
       resources :game_sessions, only: %i[show] do
         post "moves", to: "game_sessions#submit_move", on: :member
