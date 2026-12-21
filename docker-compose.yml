@@ -46,7 +46,7 @@ services:
       SIMULATION_ALLOWED: "true"
       SIMULATION_COLLECTION: cpigs-collection-879234287
     ports:
-      - "3000:3000"
+      - "3001:3000"
     volumes:
       # Source code only — gems stay baked in the image so a rebuild
       # is required when Gemfile changes (prevents stale gem volumes).
