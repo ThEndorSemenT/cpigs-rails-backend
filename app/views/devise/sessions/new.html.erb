@@ -1,0 +1,17 @@
+<h1>CPigs Admin</h1>
+<p class="subtitle">Log in to the back office</p>
+
+<%= form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
+  <%= f.label :email %>
+  <%= f.email_field :email, required: true, autofocus: true, autocomplete: "email" %>
+
+  <%= f.label :password %>
+  <%= f.password_field :password, required: true, autocomplete: "current-password" %>
+
+  <label class="remember">
+    <%= f.check_box :remember_me %>
+    Remember me
+  </label>
+
+  <%= f.submit "Log in" %>
+<% end %>

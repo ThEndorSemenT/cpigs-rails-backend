@@ -1,0 +1,117 @@
+/* Admin sign-in page (layouts/devise). Every rule is scoped to .login-card,
+   because the public layout also loads all stylesheets. */
+body:has(> .login-card) {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 1.5rem;
+  background: #14061f url("https://corruptedpigs.com/burn-bg.webp") center / cover no-repeat fixed;
+  color: #f6efff;
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.login-card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 23rem;
+  padding: 2.25rem 2rem;
+  border: 1px solid rgb(255 150 60 / 30%);
+  border-radius: 1.25rem;
+  background: rgb(22 8 36 / 72%);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 55%), 0 0 3rem rgb(150 50 255 / 20%);
+
+  h1 {
+    margin: 0;
+    font-size: 1.75rem;
+    text-align: center;
+  }
+
+  .subtitle {
+    margin: 0.4rem 0 1.75rem;
+    color: #bfaed4;
+    text-align: center;
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+  }
+
+  label {
+    margin-bottom: 0.35rem;
+    color: #d9cbea;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  input[type="email"],
+  input[type="password"] {
+    margin-bottom: 1.1rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid rgb(190 140 255 / 30%);
+    border-radius: 0.6rem;
+    background: rgb(8 2 16 / 65%);
+    color: inherit;
+    font: inherit;
+  }
+
+  input:focus-visible {
+    outline: 2px solid #ff9a3c;
+    outline-offset: 1px;
+  }
+
+  .remember {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.4rem;
+    font-weight: 400;
+    cursor: pointer;
+
+    input {
+      margin: 0;
+      accent-color: #ff8a2a;
+    }
+  }
+
+  input[type="submit"] {
+    padding: 0.8rem;
+    border: 0;
+    border-radius: 0.6rem;
+    background: linear-gradient(90deg, #ffa62b, #ff5f4d 55%, #a63cff);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 40%);
+    cursor: pointer;
+
+    &:hover {
+      filter: brightness(1.12);
+    }
+
+    &:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+    }
+  }
+
+  .flash {
+    margin: 0 0 1.25rem;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid rgb(255 110 90 / 55%);
+    border-radius: 0.6rem;
+    background: rgb(255 80 60 / 16%);
+    font-size: 0.875rem;
+    text-align: center;
+  }
+
+  .flash-notice {
+    border-color: rgb(190 140 255 / 50%);
+    background: rgb(150 70 255 / 18%);
+  }
+}

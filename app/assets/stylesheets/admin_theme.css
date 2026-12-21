@@ -1,0 +1,202 @@
+/* Colours of the sign-in page, applied on top of Administrate's stylesheet.
+   Every rule is scoped to .app-container (Administrate's layout), because the
+   public layout also loads all stylesheets. */
+html:has(.app-container) {
+  background: #14061f;
+  color-scheme: dark;
+}
+
+body:has(> .app-container) {
+  --surface: #1e0e30;
+  --surface-hover: #2b1644;
+  --field: #11051d;
+  --text: #f6efff;
+  --muted: #bfaed4;
+  --line: rgb(190 140 255 / 22%);
+  --orange: #ff9a3c;
+  --gradient: linear-gradient(90deg, #ffa62b, #ff5f4d 55%, #a63cff);
+
+  min-height: 100vh;
+  background:
+    radial-gradient(60rem 40rem at 0% 100%, rgb(166 60 255 / 22%), transparent 70%),
+    radial-gradient(50rem 35rem at 100% 100%, rgb(255 110 45 / 16%), transparent 70%);
+  color: var(--text);
+
+  & a {
+    color: var(--orange);
+
+    &:hover {
+      color: #ffc27d;
+    }
+
+    &:focus {
+      outline-color: var(--orange);
+    }
+  }
+
+  /* Administrate renders "Destroy" as a button styled as a link. */
+  & .link:is(button, [type="submit"]) {
+    color: var(--orange);
+  }
+
+  & a.link--danger,
+  & .link.link--danger:is(button, [type="submit"]) {
+    color: #ff7b72;
+  }
+
+  & table a,
+  & .cell-label a {
+    color: inherit;
+  }
+
+  & .cell-label:hover a,
+  & .search__clear-icon:hover,
+  & .search__tooltip svg:hover {
+    color: var(--orange);
+  }
+
+  & .cell-label:hover svg {
+    fill: var(--orange);
+  }
+
+  /* Layout */
+  & .main-content {
+    border: 1px solid rgb(255 150 60 / 30%);
+    border-radius: 0.75rem;
+    background: var(--surface);
+    box-shadow: 0 1rem 3rem rgb(0 0 0 / 45%);
+  }
+
+  & .main-content__header,
+  & hr,
+  & tr,
+  & .attribute--nested,
+  & .field-unit--nested {
+    border-color: var(--line);
+  }
+
+  & .navigation__link {
+    border-radius: 0.5rem;
+    color: var(--muted);
+
+    &:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+  }
+
+  & .navigation__link--active,
+  & .navigation__link--active:hover {
+    background: var(--surface-hover);
+    box-shadow: inset 3px 0 0 var(--orange);
+    color: var(--text);
+  }
+
+  & tbody tr:hover {
+    background: var(--surface-hover);
+  }
+
+  & tbody tr:focus {
+    outline-color: var(--orange);
+  }
+
+  & .attribute-label {
+    color: var(--muted);
+  }
+
+  /* Form fields */
+  & :is(input:not([type="submit"], [type="button"], [type="reset"], [type="checkbox"], [type="radio"], [type="file"]), textarea, select) {
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    background-color: var(--field);
+    color: var(--text);
+
+    &:focus {
+      border-color: var(--orange);
+      outline: 1px solid var(--orange);
+    }
+  }
+
+  & :is([type="checkbox"], [type="radio"]) {
+    accent-color: var(--orange);
+  }
+
+  & :is([type="checkbox"], [type="radio"], [type="file"], select):focus {
+    outline-color: var(--orange);
+  }
+
+  & .selectize-input,
+  & .selectize-control.single .selectize-input,
+  & .selectize-dropdown,
+  & .selectize-dropdown .optgroup-header {
+    border-color: var(--line);
+    background: var(--field);
+    color: var(--text);
+  }
+
+  & .selectize-input input {
+    color: var(--text);
+  }
+
+  & .selectize-dropdown .active {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+
+  /* Buttons */
+  & :is(button, [type="button"], [type="reset"], [type="submit"], .button):not(.link, .button--tooltip) {
+    border-radius: 0.5rem;
+    background: var(--gradient);
+    color: #fff;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 40%);
+
+    &:hover {
+      filter: brightness(1.12);
+    }
+
+    &:focus {
+      outline-color: var(--orange);
+    }
+  }
+
+  & .button--alt:not(.link) {
+    border: 1px solid var(--orange);
+    background: transparent;
+    color: var(--orange);
+
+    &:hover {
+      background: rgb(255 154 60 / 14%);
+      color: var(--orange);
+    }
+  }
+
+  & .button--danger:not(.link) {
+    background: #c62f3b;
+
+    &:hover {
+      background: #c62f3b;
+    }
+  }
+
+  /* Messages */
+  & :is(.flash-alert, .flash-error, .flash-notice, .flash-success) {
+    border: 1px solid rgb(190 140 255 / 50%);
+    border-radius: 0.5rem;
+    background: rgb(150 70 255 / 18%);
+    color: var(--text);
+
+    & a {
+      color: inherit;
+    }
+  }
+
+  & :is(.flash-alert, .flash-error) {
+    border-color: rgb(255 110 90 / 55%);
+    background: rgb(255 80 60 / 16%);
+  }
+
+  & .search__tooltip-popover {
+    border: 1px solid var(--line);
+    background: var(--surface-hover);
+  }
+}
