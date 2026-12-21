@@ -27,6 +27,7 @@ The Rails monolith powering [corruptedpigs.com](https://corruptedpigs.com). It c
 | Method | Path | Description |
 |---|---|---|
 | `GET` | `/api/v1/health` | Health check |
+| `GET` | `/api/v1/good_deeds` | Daily good deeds (see `docs/GOOD_DEEDS_API.md`) |
 | `GET` | `/api/v1/players/:wallet_address/nonce` | SIWE nonce for wallet auth |
 | `GET` | `/api/v1/players/:wallet_address` | Player profile |
 | `POST` | `/api/v1/matchmaking` | Join or create a game session |

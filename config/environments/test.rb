@@ -4,6 +4,8 @@
 # and recreated between test runs. Don't rely on the data there!
 
 Rails.application.configure do
+  config.active_storage.service = :test
+
   # Settings specified here will take precedence over those in config/application.rb.
 
   # Log to file so log/test.log is populated for debugging.

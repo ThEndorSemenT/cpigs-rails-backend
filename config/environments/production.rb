@@ -7,6 +7,8 @@ env_file = Rails.root.join("config/staging.env")
 Dotenv.load(env_file) if defined?(Dotenv) && File.exist?(env_file)
 
 Rails.application.configure do
+  config.active_storage.service = :local
+
   # Settings specified here will take precedence over those in config/application.rb.
 
   # Code is not reloaded between requests.

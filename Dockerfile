@@ -13,6 +13,7 @@ RUN apt-get update -qq && \
     apt-get install --no-install-recommends -y \
       build-essential \
       libpq-dev \
+      libvips \
       libsecp256k1-dev \
       autoconf \
       automake \

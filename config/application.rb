@@ -5,7 +5,7 @@ require "rails"
 require "active_model/railtie"
 require "active_job/railtie"
 require "active_record/railtie"
-# require "active_storage/engine"
+require "active_storage/engine"
 require "action_controller/railtie"
 # require "action_mailer/railtie"
 # require "action_mailbox/engine"
@@ -45,5 +45,11 @@ module CpigsNewsBot
 
     # Use Sidekiq for background jobs
     config.active_job.queue_adapter = :sidekiq
+
+    # Uploads are served through Rails with public, long-lived cache headers (so that
+    # Cloudflare can cache them), not through expiring redirects. See config/storage.yml.
+    config.active_storage.resolve_model_to_route = :rails_storage_proxy
+    # WebImage already decides what gets stored; skipping analysis avoids a job per upload.
+    config.active_storage.analyzers = []
   end
 end
