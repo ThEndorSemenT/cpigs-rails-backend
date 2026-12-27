@@ -12,6 +12,8 @@ class GameSession < ApplicationRecord
   # Source of truth for the matchmaking window. Exposed to clients via
   # `expires_at` / `server_time` / `matchmaking_timeout_seconds` — never duplicate it in the frontend.
   MATCHMAKING_TIMEOUT_SECONDS = 30
+  # Shorter in simulation: a tester who is alone plays the bot after it.
+  SIMULATION_MATCHMAKING_TIMEOUT_SECONDS = 10
   # Time both players have to finish their moves once the session is active.
   # Exposed to clients as `move_deadline_at`. TODO(product): confirm 60s.
   MOVE_TIMEOUT_SECONDS = 60
@@ -41,6 +43,10 @@ class GameSession < ApplicationRecord
   scope :stale_matchmaking, -> { waiting.where("expires_at <= ?", Time.current) }
   # Sessions still accepting moves whose deadline has passed.
   scope :overdue_moves,     -> { active.where("move_deadline_at <= ?", Time.current) }
+
+  def self.matchmaking_timeout_seconds(simulation)
+    simulation ? SIMULATION_MATCHMAKING_TIMEOUT_SECONDS : MATCHMAKING_TIMEOUT_SECONDS
+  end
 
   # Find open session for this game_type or create a new one.
   # - A player has at most one waiting session per game_type/simulation: stale ones are
@@ -79,7 +85,7 @@ class GameSession < ApplicationRecord
           player1:    player,
           simulation: simulation,
           status:     "waiting",
-          expires_at: MATCHMAKING_TIMEOUT_SECONDS.seconds.from_now
+          expires_at: matchmaking_timeout_seconds(simulation).seconds.from_now
         )
       end
     end
@@ -123,7 +129,7 @@ class GameSession < ApplicationRecord
       expires_at:                  expires_at&.iso8601(3),
       move_deadline_at:            move_deadline_at&.iso8601(3),
       server_time:                 Time.current.iso8601(3),
-      matchmaking_timeout_seconds: MATCHMAKING_TIMEOUT_SECONDS,
+      matchmaking_timeout_seconds: self.class.matchmaking_timeout_seconds(simulation?),
       move_timeout_seconds:        MOVE_TIMEOUT_SECONDS
     }
   end

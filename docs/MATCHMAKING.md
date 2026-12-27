@@ -57,6 +57,7 @@ are never matched. Simulation and real pools never mix.
 Both call `Matchmaking::HandleTimeout`: the session is expired and `expired` is
 broadcast. CPU fallback only happens in games whose engine answers `plays_vs_cpu?` (none does yet:
 see `docs/TECH_DEBT.md`), and `MATCHMAKING_CPU_FALLBACK=false` turns it off there too.
+Simulated sessions get a bot player instead, after 10 s (`docs/SIMULATION.md`).
 Row-locked + status recheck, so duplicates are no-ops.
 
 ## After matching: the game

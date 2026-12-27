@@ -15,6 +15,7 @@ module Api
           return render_error("Invalid wallet address") unless wallet.match?(Simulation::WALLET_FORMAT)
 
           player = Player.find_or_create_by_wallet(wallet)
+          Simulation::DealCards.call(wallet: wallet) # any wallet can play right away
           render json: { token: TokenService.encode(player.wallet_address, sim: true) }
         end
 

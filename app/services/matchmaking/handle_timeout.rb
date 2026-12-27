@@ -5,7 +5,7 @@ module Matchmaking
   #
   # Plays against the CPU only if the game supports it (`engine.plays_vs_cpu?`, none does yet)
   # and MATCHMAKING_CPU_FALLBACK is not "false". Otherwise: expire + broadcast `expired`.
-  # TODO(simulation/bot): for `session.simulation?` use a bot Player — docs/SIMULATION.md.
+  # Simulated sessions get a bot player instead (Simulation::Bot), under the same switch.
   class HandleTimeout
     def self.cpu_fallback_enabled?
       ENV.fetch("MATCHMAKING_CPU_FALLBACK", "true") != "false"
@@ -17,6 +17,8 @@ module Matchmaking
 
     def call
       return false unless @session
+
+      return true if self.class.cpu_fallback_enabled? && Simulation::Bot.join(@session)
 
       unless self.class.cpu_fallback_enabled? && @session.engine.plays_vs_cpu?
         return @session.expire!(reason: "timeout")

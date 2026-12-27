@@ -44,6 +44,7 @@ module Games
 
       Games::Events.move_received(@session, @player, @move_type, resolution_triggered: resolve_now)
       Games::Events.cards_locked(@session) if cards_just_locked
+      Simulation::BotMoveJob.perform_later(@session.id) if !resolve_now && Simulation::Bot.in?(@session) && @player != @session.player2
       resolve_now ? resolve(move) : Result.new(move: move, resolution_triggered: false)
     end
 
