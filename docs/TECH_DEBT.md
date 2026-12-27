@@ -49,6 +49,8 @@ The same Redis instance used by Sidekiq can be reused.
 
 CPU moves are stored in `game_session.metadata["cpu_moves"]` but `Games::SubmitMove` never reads them. When `all_moves_submitted?` is called on a vs-CPU session it only checks `player1`'s moves — the engine's `player2_or_cpu` returns `nil` for vs-CPU games, and `resolve!` then calls `score_for(nil, player1)` → `move_payload(nil, …)` → `nil.id` raises `NoMethodError`. The CPU cards are also `cpu_card_N` placeholders with random `burn_power`.
 
+**Mitigated:** `Matchmaking::HandleTimeout` no longer starts vs-CPU sessions, because no engine answers `plays_vs_cpu?`; the search expires instead. Return `true` from an engine once its CPU games can be resolved.
+
 **Required work / planned direction (see `docs/SIMULATION.md`, "Bot player"):** do *not* patch the `nil` CPU path. Make the CPU a real `Player` (`BOT_WALLET_ADDRESS`) holding cards in `simulated_nfts`, set it as `player2`, and have the fallback job submit its moves through `Games::SubmitMove`. Then `player2_or_cpu`, `cpu_moves` and `generate_cpu_cards` can be deleted.
 
 ---

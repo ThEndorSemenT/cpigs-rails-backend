@@ -54,8 +54,9 @@ are never matched. Simulation and real pools never mix.
 2. `Matchmaking::ExpireStaleJob` — sidekiq-cron every minute (`config/schedule.yml`);
    handles `waiting` past `expires_at` and `active/playing` past `move_deadline_at`.
 
-Both call `Matchmaking::HandleTimeout`: CPU fallback by default; with
-`MATCHMAKING_CPU_FALLBACK=false` the session is expired and `expired` is broadcast.
+Both call `Matchmaking::HandleTimeout`: the session is expired and `expired` is
+broadcast. CPU fallback only happens in games whose engine answers `plays_vs_cpu?` (none does yet:
+see `docs/TECH_DEBT.md`), and `MATCHMAKING_CPU_FALLBACK=false` turns it off there too.
 Row-locked + status recheck, so duplicates are no-ops.
 
 ## After matching: the game
