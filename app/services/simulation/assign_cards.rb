@@ -1,7 +1,7 @@
 module Simulation
   # Assigns random catalog tokens to a wallet. Idempotent and bounded by the
   # catalog: a token already owned by the wallet is never picked again, and the
-  # unique index guards against races. Reusable by the future bot player.
+  # unique index guards against races. Also used to deal the bot's cards.
   class AssignCards
     Result = Struct.new(:assigned, :total, :requested, keyword_init: true)
 

@@ -51,7 +51,7 @@ CPU moves are stored in `game_session.metadata["cpu_moves"]` but `Games::SubmitM
 
 **Mitigated:** `Matchmaking::HandleTimeout` no longer starts vs-CPU sessions, because no engine answers `plays_vs_cpu?`; the search expires instead. Return `true` from an engine once its CPU games can be resolved.
 
-**Required work / planned direction (see `docs/SIMULATION.md`, "Bot player"):** do *not* patch the `nil` CPU path. Make the CPU a real `Player` (`BOT_WALLET_ADDRESS`) holding cards in `simulated_nfts`, set it as `player2`, and have the fallback job submit its moves through `Games::SubmitMove`. Then `player2_or_cpu`, `cpu_moves` and `generate_cpu_cards` can be deleted.
+**Required work / planned direction:** do *not* patch the `nil` CPU path. Simulated sessions already get a real `Player` as opponent (`Simulation::Bot`, see `docs/SIMULATION.md`, "Playing alone"); real sessions need the same approach, with on-chain cards. Then `player2_or_cpu`, `cpu_moves` and `generate_cpu_cards` can be deleted.
 
 ---
 

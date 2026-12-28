@@ -26,8 +26,9 @@ Auth: `Authorization: Bearer <token>`; simulation: `X-Simulation: on` (see `docs
 | `select_cards` | `{ "cards": [{ "token_id": "123" }, {…}, {…}] }` | 3 distinct cards. The array order is your face-down layout: the opponent's `index` refers to it. `burn_power` is ignored if sent — the server reads it (contract / `simulated_nfts`). |
 | `guess_card` | `{ "index": 0 }` | 0, 1 or 2: position of the opponent's card you pick. Only after both players locked. |
 
-`201 { move_id, sequence, resolution_triggered, result? }` — `result` (the `game_resolved` payload) is present only for
-simulated sessions, which resolve inline. Real sessions resolve in a job: wait for the `game_resolved` event.
+`201 { move_id, sequence, resolution_triggered, result? }` — `result` (the `game_resolved` payload) is present only when
+your move is the last one of a simulated session, which resolves inline. Otherwise wait for the `game_resolved` event:
+real sessions resolve in a job, and the other player (the bot too) may move after you.
 
 Errors: `422 { error }` (invalid payload, card not owned, no consent, pick too early, already submitted, deadline
 passed, …) and `503 { error }` when cards could not be verified because the chain is unreachable → retry.

@@ -59,7 +59,10 @@ Refuses in production unless `SIMULATION_ALLOWED=true`.
 - A simulated search with no opponent after `GameSession::SIMULATION_MATCHMAKING_TIMEOUT_SECONDS` (10) gets the bot
   (`Simulation::Bot`, called by `Matchmaking::HandleTimeout`). It is a normal `Player` with simulated cards; it plays
   random moves through `Games::SubmitMove` from `Simulation::BotMoveJob`, so Sidekiq must be running.
-- `BOT_WALLET_ADDRESS` changes its wallet (optional). `MATCHMAKING_CPU_FALLBACK=false` turns it off.
+- `BOT_WALLET_ADDRESS` changes its wallet (optional). `/auth/simulate` refuses that wallet, so nobody can log in as
+  the bot and see its cards.
+- `MATCHMAKING_CPU_FALLBACK=false`, or a `BOT_WALLET_ADDRESS` that is not a wallet address (including an empty one),
+  turns the bot off. Simulated searches then wait the usual 30 s and expire.
 - Real sessions never get the bot.
 
 ## Cards change hands in simulated Strength games

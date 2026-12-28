@@ -2,7 +2,7 @@
 # ActiveJob must be listed here, otherwise its jobs are enqueued but never run.
 #   default         – news fetch / filter / telegram
 #   matchmaking     – Matchmaking::CpuFallbackJob, Matchmaking::ExpireStaleJob
-#   game_resolution – Games::ResolveSessionJob, Games::MoveDeadlineJob
+#   game_resolution – Games::ResolveSessionJob, Games::MoveDeadlineJob, Simulation::BotMoveJob
 #   blockchain      – Blockchain::NotifyResultJob
 :queues:
   - default

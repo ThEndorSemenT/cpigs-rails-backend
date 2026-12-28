@@ -9,7 +9,7 @@ countdowns from the fields below and must not hardcode 30s / 60s.
 
 | field | meaning |
 |---|---|
-| `expires_at` | ISO8601 — end of the matchmaking window (`GameSession::MATCHMAKING_TIMEOUT_SECONDS`, 30) |
+| `expires_at` | ISO8601 — end of the matchmaking window (`GameSession::MATCHMAKING_TIMEOUT_SECONDS`, 30; 10 in simulation with the bot on) |
 | `move_deadline_at` | ISO8601 or `null` — set when the session becomes `active` (`MOVE_TIMEOUT_SECONDS`, 60) |
 | `server_time` | ISO8601 — use `expires_at - server_time` to avoid client clock skew |
 | `matchmaking_timeout_seconds` / `move_timeout_seconds` | the configured durations |
@@ -57,7 +57,8 @@ are never matched. Simulation and real pools never mix.
 Both call `Matchmaking::HandleTimeout`: the session is expired and `expired` is
 broadcast. CPU fallback only happens in games whose engine answers `plays_vs_cpu?` (none does yet:
 see `docs/TECH_DEBT.md`), and `MATCHMAKING_CPU_FALLBACK=false` turns it off there too.
-Simulated sessions get a bot player instead, after 10 s (`docs/SIMULATION.md`).
+Simulated sessions get a bot player instead, after 10 s; with the bot off they expire after the usual 30 s
+(`docs/SIMULATION.md`).
 Row-locked + status recheck, so duplicates are no-ops.
 
 ## After matching: the game
