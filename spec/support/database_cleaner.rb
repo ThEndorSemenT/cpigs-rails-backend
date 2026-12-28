@@ -7,8 +7,10 @@ RSpec.configure do |config|
     DatabaseCleaner.clean_with(:truncation)
   end
 
+  # Rolling back is far cheaper than truncating every table after each example.
+  # DatabaseCleaner opens a non-joinable transaction, so after_commit still fires.
   config.before(:each) do
-    DatabaseCleaner.strategy = :truncation
+    DatabaseCleaner.strategy = :transaction
   end
 
   config.before(:each, type: :feature) do
