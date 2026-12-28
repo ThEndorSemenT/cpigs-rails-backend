@@ -18,7 +18,7 @@ module Matchmaking
     def call
       return false unless @session
 
-      return true if self.class.cpu_fallback_enabled? && Simulation::Bot.join(@session)
+      return true if Simulation::Bot.join(@session)
 
       unless self.class.cpu_fallback_enabled? && @session.engine.plays_vs_cpu?
         return @session.expire!(reason: "timeout")

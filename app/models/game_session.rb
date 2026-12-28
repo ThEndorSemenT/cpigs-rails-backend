@@ -12,7 +12,7 @@ class GameSession < ApplicationRecord
   # Source of truth for the matchmaking window. Exposed to clients via
   # `expires_at` / `server_time` / `matchmaking_timeout_seconds` — never duplicate it in the frontend.
   MATCHMAKING_TIMEOUT_SECONDS = 30
-  # Shorter in simulation: a tester who is alone plays the bot after it.
+  # Shorter in simulation while the bot is on: a tester who is alone plays it after this.
   SIMULATION_MATCHMAKING_TIMEOUT_SECONDS = 10
   # Time both players have to finish their moves once the session is active.
   # Exposed to clients as `move_deadline_at`. TODO(product): confirm 60s.
@@ -45,7 +45,7 @@ class GameSession < ApplicationRecord
   scope :overdue_moves,     -> { active.where("move_deadline_at <= ?", Time.current) }
 
   def self.matchmaking_timeout_seconds(simulation)
-    simulation ? SIMULATION_MATCHMAKING_TIMEOUT_SECONDS : MATCHMAKING_TIMEOUT_SECONDS
+    simulation && Simulation::Bot.enabled? ? SIMULATION_MATCHMAKING_TIMEOUT_SECONDS : MATCHMAKING_TIMEOUT_SECONDS
   end
 
   # Find open session for this game_type or create a new one.
