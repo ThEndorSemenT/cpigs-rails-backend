@@ -18,7 +18,9 @@ module Simulation
     def join(session)
       return false unless session.simulation?
 
-      Rails.logger.error("[Simulation::Bot] BOT_WALLET_ADDRESS is not a wallet address, the bot is off") unless valid_wallet?
+      unless valid_wallet?
+        Rails.logger.error("[Simulation::Bot] BOT_WALLET_ADDRESS is not a wallet address, the bot is off")
+      end
       return false unless enabled? && session.player1.wallet_address != wallet
 
       bot = player
@@ -46,10 +48,13 @@ module Simulation
     def play(session)
       return unless in?(session)
 
-      { "select_cards" => -> { { "cards" => pick_cards } }, "guess_card" => -> { { "index" => rand(3) } } }.each do |type, payload|
+      { "select_cards" => -> { { "cards" => pick_cards } }, "guess_card" => lambda {
+        { "index" => rand(3) }
+      } }.each do |type, payload|
         next if session.move_for(session.player2, type)
 
-        move = Games::SubmitMove.new(session: session, player: session.player2, move_type: type, payload: payload.call).call
+        move = Games::SubmitMove.new(session: session, player: session.player2, move_type: type,
+                                     payload: payload.call).call
         break if move.error
       end
     end

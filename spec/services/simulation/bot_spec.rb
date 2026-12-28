@@ -7,7 +7,8 @@ RSpec.describe Simulation::Bot do
   let(:wallet) { human.wallet_address }
 
   def waiting(game_type: "strength", simulation: true, player1: human)
-    create(:game_session, game_type: game_type, simulation: simulation, status: "waiting", player1: player1, expires_at: 1.second.ago)
+    create(:game_session, game_type: game_type, simulation: simulation, status: "waiting", player1: player1,
+                          expires_at: 1.second.ago)
   end
 
   def stub_env(key, default, value)
@@ -24,7 +25,9 @@ RSpec.describe Simulation::Bot do
       expect(s.reload).to have_attributes(status: "playing", is_vs_cpu: false)
       expect(s.player2.wallet_address).to eq(described_class.wallet)
 
-      cards = SimulatedNft.for_wallet(wallet).limit(3).map { |c| { "token_id" => c.token_id, "burn_power" => c.burn_power } }
+      cards = SimulatedNft.for_wallet(wallet).limit(3).map do |c|
+        { "token_id" => c.token_id, "burn_power" => c.burn_power }
+      end
       perform_enqueued_jobs { expect(submit_move(s, human, "select_cards", { "cards" => cards }).error).to be_nil }
       perform_enqueued_jobs { expect(submit_move(s.reload, human, "guess_card", { "index" => 0 }).error).to be_nil }
 
@@ -54,7 +57,7 @@ RSpec.describe Simulation::Bot do
   end
 
   {
-    "switched off"         => ["MATCHMAKING_CPU_FALLBACK", "true", "false"],
+    "switched off" => %w[MATCHMAKING_CPU_FALLBACK true false],
     "without a wallet set" => ["BOT_WALLET_ADDRESS", described_class::DEFAULT_WALLET, ""]
   }.each do |label, env|
     it "#{label}, leaves the usual window and lets the search expire" do

@@ -7,7 +7,8 @@ module Simulation
 
     def self.call(wallet:)
       wallet    = Simulation.normalize_wallet!(wallet)
-      available = SimulatedNft.where(wallet_address: wallet, collection: Simulation.collection, status: "available").count
+      available = SimulatedNft.where(wallet_address: wallet, collection: Simulation.collection,
+                                     status: "available").count
       return if available >= MIN_CARDS
 
       AssignCards.call(wallet: wallet, count: HAND_SIZE - available)
