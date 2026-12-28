@@ -53,13 +53,17 @@ bin/rails "simulation:reset[0xWALLET]"
 ```
 Refuses in production unless `SIMULATION_ALLOWED=true`.
 
-## Bot player (designed, NOT implemented)
-Goal: "Player vs Computer" without the broken `cpu_card_N` path (see `docs/TECH_DEBT.md`).
-1. The bot is a normal `Player` whose wallet comes from `BOT_WALLET_ADDRESS` (ENV); `Player.find_or_create_by_wallet`.
-2. `Matchmaking::CpuFallbackJob` reads **`session.simulation?`** (not config/`Current`). For simulated sessions: ensure the bot has ≥ 3 `available` cards via `Simulation::AssignCards.call(wallet: ENV["BOT_WALLET_ADDRESS"], count: N)`, then `add_second_player!(bot)` and submit its `select_cards` / `guess_card` through `Games::SubmitMove` (shared ownership validation and inline resolution).
-3. Then remove the `is_vs_cpu` special-casing in `LogicEngine` (`player2_or_cpu`, `cpu_moves`, `generate_cpu_cards`).
-4. No transactions or COINK in simulation.
-Open question: should the bot's `guess_card` be smart (highest `burn_power`, as `cpu_moves` does today) or random?
+## Playing alone: automatic cards and bot player
+- `POST /auth/simulate` tops up a wallet that has fewer than 3 available cards to 10 (`Simulation::DealCards`), so no
+  manual `simulation:assign` is needed. Wallets that can already play keep the cards they have.
+- A simulated search with no opponent after `GameSession::SIMULATION_MATCHMAKING_TIMEOUT_SECONDS` (10) gets the bot
+  (`Simulation::Bot`, called by `Matchmaking::HandleTimeout`). It is a normal `Player` with simulated cards; it plays
+  random moves through `Games::SubmitMove` from `Simulation::BotMoveJob`, so Sidekiq must be running.
+- `BOT_WALLET_ADDRESS` changes its wallet (optional). `/auth/simulate` refuses that wallet, so nobody can log in as
+  the bot and see its cards.
+- `MATCHMAKING_CPU_FALLBACK=false`, or a `BOT_WALLET_ADDRESS` that is not a wallet address (including an empty one),
+  turns the bot off. Simulated searches then wait the usual 30 s and expire.
+- Real sessions never get the bot.
 
 ## Cards change hands in simulated Strength games
 The card the winner picked is moved in `simulated_nfts` to the winner when the round resolves (`Simulation::TransferCard`).

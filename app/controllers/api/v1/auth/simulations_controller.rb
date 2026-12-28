@@ -13,8 +13,11 @@ module Api
         def create
           wallet = params[:wallet].to_s.downcase
           return render_error("Invalid wallet address") unless wallet.match?(Simulation::WALLET_FORMAT)
+          # Logging in as the bot would show its face-down cards to whoever is playing against it.
+          return render_error("Wallet is reserved for the bot") if wallet == Simulation::Bot.wallet
 
           player = Player.find_or_create_by_wallet(wallet)
+          Simulation::DealCards.call(wallet: wallet) # any wallet can play right away
           render json: { token: TokenService.encode(player.wallet_address, sim: true) }
         end
 

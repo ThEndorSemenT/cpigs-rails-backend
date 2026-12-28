@@ -1,5 +1,5 @@
-# Fires MATCHMAKING_TIMEOUT_SECONDS after session creation. If the session is still
-# waiting, closes the window (CPU fallback or expire — see Matchmaking::HandleTimeout).
+# Fires at the session's `expires_at`. If the session is still
+# waiting, closes the window (bot, CPU fallback or expire — see Matchmaking::HandleTimeout).
 # Idempotent: exits if the session is no longer waiting.
 module Matchmaking
   class CpuFallbackJob < ApplicationJob

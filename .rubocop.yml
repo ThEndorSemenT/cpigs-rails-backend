@@ -1,0 +1,3 @@
+# Single or double quotes: either is fine.
+Style/StringLiterals:
+  Enabled: false
