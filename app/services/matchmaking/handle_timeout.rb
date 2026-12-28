@@ -3,8 +3,8 @@ module Matchmaking
   # trigger) and ExpireStaleJob (sweeper safety net), so both are idempotent and
   # safe to run concurrently or twice: the row is locked and the status rechecked.
   #
-  # Product switch: MATCHMAKING_CPU_FALLBACK=false → expire + broadcast `expired`
-  # instead of playing against the CPU. Default (true) keeps the current behaviour.
+  # Plays against the CPU only if the game supports it (`engine.plays_vs_cpu?`, none does yet)
+  # and MATCHMAKING_CPU_FALLBACK is not "false". Otherwise: expire + broadcast `expired`.
   # TODO(simulation/bot): for `session.simulation?` use a bot Player — docs/SIMULATION.md.
   class HandleTimeout
     def self.cpu_fallback_enabled?
@@ -18,7 +18,9 @@ module Matchmaking
     def call
       return false unless @session
 
-      return @session.expire!(reason: "timeout") unless self.class.cpu_fallback_enabled?
+      unless self.class.cpu_fallback_enabled? && @session.engine.plays_vs_cpu?
+        return @session.expire!(reason: "timeout")
+      end
 
       @session.with_lock do
         next false unless @session.status == "waiting"

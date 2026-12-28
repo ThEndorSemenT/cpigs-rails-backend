@@ -27,8 +27,26 @@ RSpec.describe "Matchmaking expiry" do
     end
   end
 
-  describe "with CPU fallback enabled (default)" do
-    let!(:stale) { create(:game_session, status: "waiting", expires_at: 1.second.ago) }
+  # Logic and Strength cannot resolve a game without a second player: matching them with
+  # the CPU left the session stuck in `resolving` after the last move (NoMethodError).
+  describe "with CPU fallback enabled, in games that cannot be played against the CPU" do
+    around { |ex| with_cpu_fallback("true") { ex.run } }
+
+    %w[logic strength].each do |game_type|
+      it "expires the #{game_type} session instead of matching it with the CPU" do
+        s = create(:game_session, game_type: game_type, status: "waiting", expires_at: 1.second.ago)
+
+        expect { Matchmaking::CpuFallbackJob.perform_now(s.id) }
+          .to have_broadcasted_to(stream.(s)).with(type: "expired", reason: "timeout")
+        expect(s.reload).to have_attributes(status: "expired", is_vs_cpu: false)
+      end
+    end
+  end
+
+  describe "with CPU fallback enabled (default), in a game that supports it" do
+    let!(:stale) { create(:game_session, game_type: "stub_game", status: "waiting", expires_at: 1.second.ago) }
+
+    before { allow_any_instance_of(Games::StubEngine).to receive(:plays_vs_cpu?).and_return(true) }
 
     it "sweeper falls back to CPU once, even when CpuFallbackJob also runs" do
       expect { Matchmaking::ExpireStaleJob.perform_now }

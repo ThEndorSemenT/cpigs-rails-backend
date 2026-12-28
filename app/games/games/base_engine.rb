@@ -18,6 +18,10 @@ module Games
     def resolve!                                = raise NotImplementedError  # → { winner:, loser:, draw: } (+ optional :reason, :reveal, :cpu_won)
     def cpu_moves                               = raise NotImplementedError  # → [{ move_type:, payload: }]
 
+    # Whether a game against the CPU can be played to the end. While false, a session that
+    # finds no opponent expires (Matchmaking::HandleTimeout). See "CPU vs-CPU" in docs/TECH_DEBT.md.
+    def plays_vs_cpu? = false
+
     # Validates AND normalises a move before it is persisted. Engines that must verify
     # data against an external source (e.g. the chain) override this.
     def prepare_move(player, move_type, payload)
